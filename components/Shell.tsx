@@ -23,6 +23,7 @@ type State = {
   favorites: string[]
   save: (s: string) => void
   compare: string[]
+  setCompared: (slugs: string[]) => void
   toggle: (s: string) => void
   toast: (s: string) => void
 }
@@ -31,6 +32,7 @@ const Store = createContext<State>({
   favorites: [],
   save() {},
   compare: [],
+  setCompared() {},
   toggle() {},
   toast() {},
 })
@@ -146,6 +148,9 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
       toast(t('Compare up to three tools', '最多同时对比三款', '比較は3件までです'))
       return
     }
+    setCompared(a)
+  }
+  function setCompared(a: string[]) {
     C(a)
     try {
       localStorage.kkbCompare = JSON.stringify(a)
@@ -195,7 +200,7 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
     </>
   )
   return (
-    <Store.Provider value={{ user, favorites, save, compare, toggle, toast }}>
+    <Store.Provider value={{ user, favorites, save, compare, setCompared, toggle, toast }}>
       <a href="#main" className="skip">
         {t('Skip to content', '跳到内容', '本文へ')}
       </a>
@@ -309,15 +314,7 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
             <GitCompareArrows size={17} />
             {n.compare} ({compare.length}/3)
           </Link>
-          <button
-            aria-label={t('Clear', '清空', '解除')}
-            onClick={() => {
-              C([])
-              try {
-                localStorage.kkbCompare = '[]'
-              } catch {}
-            }}
-          >
+          <button aria-label={t('Clear', '清空', '解除')} onClick={() => setCompared([])}>
             <X size={16} />
           </button>
         </div>

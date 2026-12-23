@@ -199,17 +199,19 @@ export function CategoryList({ lang, tools }: { lang: Lang; tools: Tool[] }) {
   )
 }
 export function Compare({ lang, tools, ids }: { lang: Lang; tools: Tool[]; ids: string[] }) {
-  const { compare } = useStore(),
+  const { compare, setCompared } = useStore(),
     n = names(lang),
     t = tr(lang)
   const [override, set] = useState<string[] | null>(null)
-  const choices = override || (ids.length ? ids : compare)
+  const choices = [...new Set(override || (ids.length ? ids : compare))]
   const items = choices
     .map((s) => tools.find((p) => p.slug === s))
     .filter((x): x is Tool => !!x)
     .slice(0, 3)
   const update = (v: string[]) => {
     set(v)
+    setCompared(v)
+    track('compare_tools', { item_count: v.length })
     window.history.replaceState(null, '', location.pathname + (v.length ? '?tools=' + v.join(',') : ''))
   }
   return (

@@ -18,7 +18,7 @@ import {
   type Section,
 } from './StudioCommon'
 import { type Key } from './StudioText'
-import { StudioSubmission } from './StudioSubmission'
+import { LoginGate, StudioSubmission } from './StudioSubmission'
 import { StudioDashboard } from './StudioDashboard'
 import s from './Studio.module.css'
 
@@ -109,9 +109,9 @@ export default function Studio({ lang, section }: { lang: Lang; section: Section
 function StudioClient({ lang, section }: { lang: Lang; section: Section }) {
   return (
     <Language.Provider value={lang}>
-      <div className={s.shell}>
+      <main className={s.shell}>
         <Content key={lang + section} section={section} />
-      </div>
+      </main>
     </Language.Provider>
   )
 }
@@ -133,7 +133,7 @@ function Content({ section }: { section: Section }) {
       window.removeEventListener('popstate', prepare)
     }
   }, [lang, section])
-  if (!route) return <Load />
+  if (!route) return section === 'submit' ? <LoginGate forSubmit /> : <Load />
   if (route.section === 'dashboard' || route.section === 'admin')
     return <StudioDashboard admin={route.section === 'admin'} tab={route.tab} />
   if (route.section === 'submit') return <StudioSubmission edit={route.edit} adminEdit={route.adminEdit} />

@@ -78,6 +78,18 @@ export default async function Page({ params, searchParams }: Props) {
   const { l, s } = await keys(params),
     n = names(l),
     base = '/' + l
+  if (s === 'submit')
+    return (
+      <>
+        <Schema
+          lang={l}
+          path="/submit"
+          trail={[[n.submit, '/submit']]}
+          data={{ '@type': 'WebPage', name: n.submit, description: desc(l, s) }}
+        />
+        <Studio section="submit" lang={l} />
+      </>
+    )
   if (studio.some((k) => k === s)) return <Studio section={s as (typeof studio)[number]} lang={l} />
   const rows = ['categories', 'compare', 'rankings'].includes(s) ? await tools() : []
   const ids = (await searchParams).tools

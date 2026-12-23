@@ -875,3 +875,51 @@ select.input {
 :global(html[data-theme='dark']) .shell .bar {
   background: var(--soft);
 }
+
+.pitch {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 7%;
+  margin: 3.5vw auto;
+  max-width: 1000px;
+}
+.pitch .auth {
+  margin: 0;
+  width: 100%;
+}
+.pitch ol {
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  margin: 12px 0;
+}
+.pitch li {
+  padding-inline-start: 6px;
+}
+.pitch li::marker {
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .pitch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin: 0 auto;
+    max-width: 445px;
+  }
+  .pitch .auth {
+    gap: 14px;
+  }
+  .pitch .heroIcon {
+    display: none;
+  }
+  .pitch ol {
+    font-size: 14px;
+    margin: 4px 0;
+  }
+  .pitch img {
+    width: 45px;
+    height: 45px;
+  }
+}

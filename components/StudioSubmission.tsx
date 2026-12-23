@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, Eye, Lightbulb, LogIn, Send } from 'lucide-react'
+import { tr } from '@/lib/ui'
 import { categories, langs, prices, type Category, type Lang, type Price, type User } from '@/lib/types'
 import {
   api,
@@ -19,11 +20,78 @@ import { errorKey, type Key } from './StudioText'
 import s from './Studio.module.css'
 
 export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
-  const { t, href } = useStudio()
-  const next =
-    typeof window === 'undefined'
-      ? ''
-      : '?next=' + encodeURIComponent(window.location.pathname + window.location.search)
+  const { t, href, lang } = useStudio()
+  const tt = tr(lang)
+  const [target, setTarget] = useState(forSubmit ? href('submit') : href('dashboard'))
+  useEffect(() => setTarget(location.pathname + location.search), [])
+  const next = '?next=' + encodeURIComponent(target)
+  if (forSubmit)
+    return (
+      <div className={s.pitch}>
+        <section className={s.stack}>
+          <img src="/mark.svg" width="60" height="60" alt="" />
+          <h1>{tt('Submit your AI tool for free', '免费投递你的 AI 作品', 'AI ツールを無料で掲載申請')}</h1>
+          <p className={s.intro}>
+            {tt(
+              'Tell us who your tool helps and what they can do with it. We review each submission individually. No backlink or badge required.',
+              '说清楚你的产品能帮谁完成什么事。每份投稿都会单独审核，无需交换链接或在官网添加徽章。',
+              '誰のどんな作業に役立つかを教えてください。編集部が一件ずつ審査します。相互リンクやバッジは不要です。',
+            )}
+          </p>
+          <ol>
+            <li>
+              {tt(
+                'Create an account and verify your email.',
+                '用邮箱注册并完成验证。',
+                'メールアドレスを登録し、認証します。',
+              )}
+            </li>
+            <li>
+              {tt(
+                'Share your product name, website, pricing and one concrete use case.',
+                '填写名称、官网、分类、收费方式，再举一个真实的使用例子。',
+                '製品名、公式サイト、分類、料金体系、具体的な使用例を記入します。',
+              )}
+            </li>
+            <li>
+              {tt(
+                'After approval we translate the listing for English, Chinese and Japanese readers. Track views, saves and website clicks in your dashboard.',
+                '过审后，系统会把介绍翻译成另外两种语言，用中、英、日三语发布。工作台可查看浏览、收藏和官网点击。',
+                '審査に通ると紹介文を翻訳し、日本語・英語・中国語で公開します。管理画面で閲覧数、保存数、公式サイトへのクリック数を確認できます。',
+              )}
+            </li>
+          </ol>
+          <div className={s.line}>
+            <a className={s.link} href={href('categories')}>
+              {tt('Browse categories', '浏览分类', 'カテゴリーを見る')}
+            </a>{' '}
+            ·{' '}
+            <a className={s.link} href={href('terms')}>
+              {tt('Submission rules', '投稿规则', '投稿ガイドライン')}
+            </a>
+          </div>
+        </section>
+        <section className={s.auth}>
+          <span className={s.heroIcon}>
+            <Send />
+          </span>
+          <div>
+            <h2>{t('requiredLogin')}</h2>
+            <p className={s.intro}>{t('submitLogin')}</p>
+          </div>
+          <a href={href('login') + next} className={s.button + ' ' + s.primary}>
+            {t('login')}
+            <ArrowRight size={16} />
+          </a>
+          <div className={s.authFoot}>
+            {t('needAccount')}
+            <a className={s.link} href={href('register') + next}>
+              {t('register')}
+            </a>
+          </div>
+        </section>
+      </div>
+    )
   return (
     <section className={s.auth}>
       <div className={s.authHead}>
@@ -32,7 +100,7 @@ export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
         </span>
         <div>
           <h1>{t('requiredLogin')}</h1>
-          <p className={s.intro}>{t(forSubmit ? 'submitLogin' : 'signInMsg')}</p>
+          <p className={s.intro}>{t('signInMsg')}</p>
         </div>
       </div>
       <a href={href('login') + next} className={s.button + ' ' + s.primary}>
@@ -84,7 +152,7 @@ export function StudioSubmission({ edit, adminEdit }: { edit: string; adminEdit:
         </div>
       </div>
     )
-  if (!info) return <Load />
+  if (!info) return edit ? <Load /> : <LoginGate forSubmit />
   if (done)
     return (
       <section className={s.auth} role="status">
