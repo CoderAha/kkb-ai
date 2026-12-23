@@ -11,7 +11,7 @@ Use the [shared tool and user types](lib/types.ts) and [Studio data shapes](comp
 | Request | Input | Success data |
 | --- | --- | --- |
 | GET `me` | — | `{ user: User ∣ null, favorites: string[], mailConfigured: boolean }` |
-| GET `dashboard`, `admin` | Session · 登录会话 | `Data` for the authorized scope |
+| GET `dashboard`, `admin` | Session · 登录会话 | `Data` for the authorized scope. Only `admin` may include `activity` with the last 100 moderation events (id, actor ID, action, entity ID or slug, createdAt). |
 | POST `register`, `login` | `email, password, lang` | `{ user, needsVerification? }` |
 | POST `resend`, `forgot` | `email, lang` | `{ ok: true }` |
 | POST `verify` | `token` | `{ ok: true }` |

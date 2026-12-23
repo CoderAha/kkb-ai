@@ -1379,3 +1379,23 @@ small {
     transition: none !important;
   }
 }
+
+.compare-controls,
+.relatedHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.compare-controls select {
+  max-width: 100%;
+}
+.relatedHead {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.relatedHead h2 {
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}

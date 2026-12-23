@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, GitCompareArrows } from 'lucide-react'
 import { names, site, tr } from '@/lib/ui'
 import { locale, meta, tools, Schema, itemlist } from '@/lib/seo'
 import { categories } from '@/lib/types'
@@ -200,11 +200,23 @@ export default async function Page({ params }: Props) {
       ) : null}
       {related.length > 0 && (
         <>
-          <h2 className="related">
-            {g
-              ? t('Tools in this guide', '本篇用到的工具', '使用したツール')
-              : t('Alternatives to ' + p?.name, p?.name + ' 的同类工具', p?.name + ' の代替ツール')}
-          </h2>
+          <div className="related relatedHead">
+            <h2>
+              {g
+                ? t('Tools in this guide', '本篇用到的工具', '使用したツール')
+                : t('Alternatives to ' + p?.name, p?.name + ' 的同类工具', p?.name + ' の代替ツール')}
+            </h2>
+            {p && (
+              <Link
+                prefetch={false}
+                className="minor"
+                href={base + '/compare?tools=' + [p, ...related.slice(0, 2)].map((x) => x.slug).join(',')}
+              >
+                <GitCompareArrows size={16} />
+                {t('Compare side by side', '一键对比', '並べて比較')}
+              </Link>
+            )}
+          </div>
           <div className="grid">
             {related.map((tool) => (
               <Card key={tool.slug} lang={l} tool={tool} />

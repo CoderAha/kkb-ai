@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { categories, prices, type Lang, type Tool, type Category } from '@/lib/types'
 import { tr, names, logoPath } from '@/lib/ui'
+import { matching } from '@/lib/search'
 import { useStore, track, tx } from './Shell'
 export const icons = {
   writing: PenLine,
@@ -199,7 +200,7 @@ export function CategoryList({ lang, tools }: { lang: Lang; tools: Tool[] }) {
   )
 }
 export function Compare({ lang, tools, ids }: { lang: Lang; tools: Tool[]; ids: string[] }) {
-  const { compare, setCompared } = useStore(),
+  const { compare, setCompared, toast } = useStore(),
     n = names(lang),
     t = tr(lang)
   const [override, set] = useState<string[] | null>(null)
@@ -216,23 +217,47 @@ export function Compare({ lang, tools, ids }: { lang: Lang; tools: Tool[]; ids: 
   }
   return (
     <>
-      <select
-        className="minor"
-        value=""
-        disabled={items.length >= 3}
-        onChange={(e) => update([...items.map((p) => p.slug), e.target.value])}
-      >
-        <option value="" disabled>
-          {t('Choose up to 3 tools', '选择至多三款工具', '3件まで選択')}
-        </option>
-        {tools
-          .filter((p) => !items.includes(p))
-          .map((p) => (
-            <option key={p.slug} value={p.slug}>
-              {p.name}
-            </option>
-          ))}
-      </select>
+      <div className="compare-controls">
+        <select
+          aria-label={t('Add a tool to compare', '添加对比工具', '比較するツールを追加')}
+          className="minor"
+          value=""
+          disabled={items.length >= 3}
+          onChange={(e) => update([...items.map((p) => p.slug), e.target.value])}
+        >
+          <option value="" disabled>
+            {t('Choose up to 3 tools', '选择至多三款工具', '3件まで選択')}
+          </option>
+          {tools
+            .filter((p) => !items.includes(p))
+            .map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.name}
+              </option>
+            ))}
+        </select>
+        {items.length > 1 && (
+          <button
+            className="minor"
+            onClick={async () => {
+              const url = location.origin + location.pathname + '?tools=' + items.map((x) => x.slug).join(',')
+              try {
+                await navigator.clipboard.writeText(url)
+                toast(t('Comparison link copied', '已复制对比链接', '比較リンクをコピーしました'))
+                track('share', {
+                  content_type: 'comparison',
+                  item_count: items.length,
+                })
+              } catch {
+                toast(url)
+              }
+            }}
+          >
+            <Link2 size={16} />
+            {t('Share comparison', '分享对比', '比較を共有')}
+          </button>
+        )}
+      </div>
       <div className="comparegrid">
         {items.map((p) => (
           <article className="panel" key={p.slug}>
@@ -299,27 +324,7 @@ export default function Explorer({
   useEffect(() => {
     A(16)
   }, [q, sort, cat, price])
-  const filtered = tools.filter((p) => {
-    if ((price && price !== p.pricing) || (cat && cat !== p.category)) return false
-    if (!q.trim()) return true
-    const src = [
-      p.name,
-      p.slug,
-      n.cat[p.category],
-      p.category,
-      ...p.tags,
-      ...Object.values(p.copy).flatMap((v) => [v.tagline, v.description]),
-    ]
-      .join(' ')
-      .normalize('NFKC')
-      .toLowerCase()
-    return q
-      .trim()
-      .normalize('NFKC')
-      .toLowerCase()
-      .split(/\s+/)
-      .every((v) => src.includes(v))
-  })
+  const filtered = matching(tools, lang, q, cat, price)
   filtered.sort((a, b) =>
     sort === 'top'
       ? score(b) - score(a)
@@ -329,9 +334,15 @@ export default function Explorer({
           ? a.name.localeCompare(b.name)
           : Number(!!b.featured) - Number(!!a.featured),
   )
-  function find(value: string) {
+  function find(value: string, reset = false) {
     Q(value)
-    track('search', { result_count: filtered.length })
+    if (value.trim())
+      track('search', {
+        result_count:
+          value === q && !reset
+            ? filtered.length
+            : matching(tools, lang, value, reset ? '' : cat, reset ? '' : price).length,
+      })
     if (home) {
       const u = new URL(location.href)
       if (value) u.searchParams.set('q', value)
@@ -430,7 +441,7 @@ export default function Explorer({
                   onClick={() => {
                     C('')
                     P('')
-                    find(tag)
+                    find(tag, true)
                   }}
                 >
                   {tag}
@@ -487,7 +498,10 @@ export default function Explorer({
               <select
                 aria-label={t('Pricing', '价格', '料金')}
                 value={price}
-                onChange={(e) => P(e.target.value)}
+                onChange={(e) => {
+                  P(e.target.value)
+                  track('filter_pricing', { pricing: e.target.value || 'all' })
+                }}
               >
                 <option value="">{t('All prices', '所有价格', '料金すべて')}</option>
                 {prices.map((k) => (
@@ -556,7 +570,13 @@ export default function Explorer({
             </button>
           </div>
         ) : filtered.length > max ? (
-          <button className="more minor" onClick={() => A(max + 16)}>
+          <button
+            className="more minor"
+            onClick={() => {
+              A(max + 16)
+              track('show_more', { offset: max })
+            }}
+          >
             {t('Show more tools', '加载更多', 'もっと見る')}
             <ChevronDown size={16} />
           </button>

@@ -17,7 +17,15 @@ export type Submission = Tool & {
   daily: Daily[]
 }
 export type Member = User & { blocked: boolean; createdAt: string }
+export type Activity = {
+  id: string
+  createdAt: string
+  actor: string | null
+  action: 'approve' | 'reject' | 'retry' | 'feature' | 'unfeature' | 'hide' | 'delete' | 'block' | 'unblock'
+  entity: string
+}
 export type Data = {
+  activity?: Activity[]
   user: User
   favorites: string[]
   saved: Tool[]

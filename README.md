@@ -4,6 +4,8 @@
 
 The open-source frontend of [KKB.ai](https://kkb.ai), a multilingual AI tools directory. Run a working catalog locally with no accounts, database or API keys.
 
+[![KKB.ai directory preview](./public/share.png)](https://kkb.ai)
+
 ## Try it
 
 Use Node.js 22 or later and npm. From the repository root, run

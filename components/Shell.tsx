@@ -296,7 +296,9 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
             <a href="https://kkb.ai" rel="noopener noreferrer" target="_blank">
               KKB.ai ↗
             </a>
-            <a href="/feed.xml">RSS</a>
+            <a href={'/feed.xml?lang=' + lang} title={t('Follow new tools', '订阅新收录作品', '新着の購読')}>
+              RSS
+            </a>
             <a href={repo} target="_blank" rel="noopener">
               GitHub <ArrowUpRight size={13} />
             </a>

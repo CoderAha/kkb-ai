@@ -4,6 +4,8 @@
 
 这是 [KKB.ai](https://kkb.ai) 的开源前端。下载后即可浏览三语 AI 工具目录，无需账号、数据库或密钥。
 
+[![KKB.ai 导航站](./public/share.png)](https://kkb.ai/zh)
+
 ## 本地运行
 
 准备 Node.js 22 或更新版本以及 npm，在仓库根目录执行

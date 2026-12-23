@@ -4,7 +4,9 @@ import {
   BookmarkMinus,
   ChartNoAxesCombined,
   Clock3,
+  Download,
   Eye,
+  History,
   Inbox,
   LayoutGrid,
   ListChecks,
@@ -33,6 +35,8 @@ import {
   SubmitButton,
   useAction,
   useStudio,
+  type Activity,
+  type Daily,
   type Data,
   type Member,
   type Submission,
@@ -42,7 +46,7 @@ import { StudioRow } from './StudioRow'
 import { errorKey, type Key } from './StudioText'
 import s from './Studio.module.css'
 
-type Tab = 'dashboard' | 'audit' | 'all' | 'stats' | 'users' | 'saved' | 'settings'
+type Tab = 'dashboard' | 'audit' | 'all' | 'stats' | 'users' | 'activity' | 'saved' | 'settings'
 const memberMenu: Array<[Tab, LucideIcon]> = [
   ['dashboard', LayoutGrid],
   ['stats', ChartNoAxesCombined],
@@ -54,6 +58,7 @@ const adminMenu: Array<[Tab, LucideIcon]> = [
   ['all', LayoutGrid],
   ['stats', ChartNoAxesCombined],
   ['users', Users],
+  ['activity', History],
 ]
 export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string }) {
   const { t, href } = useStudio()
@@ -195,6 +200,7 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
         {admin && current === 'audit' && !data.mailConfigured && <Notice>{t('mailOff')}</Notice>}
         {current === 'settings' && <Account data={data} />}
         {current === 'stats' && <Analytics data={data} />}
+        {admin && canAdmin && current === 'activity' && <ActivityLog data={data} />}
         {current === 'users' && <UserList users={data.users || []} afterUpdate={afterUpdate} />}
         {current === 'saved' && <Saved data={data} afterUpdate={afterUpdate} />}
         {(current === 'dashboard' || current === 'all' || current === 'audit') && (
@@ -395,7 +401,8 @@ function Analytics({ data }: { data: Data }) {
   const [selected, setSelected] = useState('')
   const [expanded, setExpanded] = useState(false)
   const tool = data.tools.find((item) => item.slug === selected)
-  const daily = (tool?.daily || data.daily).slice().reverse()
+  const points = tool?.daily || data.daily
+  const daily = points.slice().reverse()
   const max = Math.max(1, ...daily.map((item) => item.views))
   const tools = tool ? [tool] : data.tools
   if (!data.tools.length) return <Empty title="noTools" icon={ChartNoAxesCombined} />
@@ -422,9 +429,31 @@ function Analytics({ data }: { data: Data }) {
       <Metrics tools={tools} analytics />
       <small>{t('aboutRate')}</small>
       <div className={s.between}>
-        <h2>{t('history')}</h2>
-        <small>{t('days')}</small>
+        <div>
+          <h2>{t('history')}</h2>
+          <small>{t('days')}</small>
+        </div>
+        <button
+          type="button"
+          title={t('csvHint')}
+          className={s.button}
+          onClick={() =>
+            downloadReport(points, tool?.name || t('viewAll'), tool?.slug || 'all', [
+              t('day') + ' (UTC)',
+              t('name'),
+              'Slug',
+              t('views'),
+              t('clicks'),
+              t('ctr'),
+            ])
+          }
+        >
+          <Download size={16} />
+          {t('exportCSV')}
+        </button>
       </div>
+      <TrafficChart key={tool?.slug || 'all-tools'} points={points} />
+      <h3>{t('dayDetail')}</h3>
       <div className={s.table} role="table" aria-label={t('history')}>
         <div role="row">
           {(['day', 'views', 'clicks', 'ctr'] as const).map((key) => (
@@ -640,6 +669,270 @@ function UserList({ users, afterUpdate }: { users: Member[]; afterUpdate: () => 
         <button className={s.button} onClick={() => setLimit(limit + 20)}>
           {t('more')}
         </button>
+      )}
+    </div>
+  )
+}
+
+function csvField(value: string | number) {
+  // Quote separators, strip embedded newlines and neutralize spreadsheet formulas,
+  // even when their operators follow whitespace or use full-width characters.
+  const raw = String(value).replace(/[\u0000-\u001f\u007f]/g, ' ')
+  const unsafe = /^[\s\p{Cf}]*[=+@-]/u.test(raw.normalize('NFKC'))
+  return '"' + (unsafe ? "'" : '') + raw.replace(/"/g, '""') + '"'
+}
+
+function downloadReport(points: Daily[], name: string, slug: string, headers: string[]) {
+  const rows = points.map(({ date, views, clicks }) => [
+    date,
+    name,
+    slug,
+    views,
+    clicks,
+    views ? ratio(views, clicks) : '',
+  ])
+  const csv = [headers, ...rows].map((row) => row.map(csvField).join(',')).join('\r\n') + '\r\n'
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download =
+    'kkb-' +
+    slug.replace(/[^a-z0-9_-]/gi, '-') +
+    '-' +
+    points[0].date +
+    '-' +
+    points[points.length - 1].date +
+    '-UTC.csv'
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+
+function TrafficChart({ points }: { points: Daily[] }) {
+  const { lang, t } = useStudio()
+  const [cursor, setCursor] = useState(points.length - 1)
+  if (!points.length) return null
+  const last = points.length - 1
+  const index = Math.max(0, Math.min(cursor, last))
+  const current = points[index]
+  const max = Math.max(...points.flatMap((d) => [d.views, d.clicks]))
+  const unit = 10 ** Math.max(0, Math.floor(Math.log10(max || 1)) - 1)
+  const step = Math.max(1, Math.ceil(max / 4 / unit) * unit)
+  const top = step * 4
+  const x = (i: number) => (i / Math.max(last, 1)) * 100
+  const y = (amount: number) => 100 - (100 * amount) / top
+  const line = (key: 'views' | 'clicks') => points.map((d, i) => x(i) + ',' + y(d[key])).join(' ')
+  const series = ['views', 'clicks'] as const
+  const tick = new Intl.DateTimeFormat(lang, { month: 'numeric', day: 'numeric', timeZone: 'UTC' })
+  const readable = dateStr(current.date, lang)
+  return (
+    <section className={s.chartCard} aria-label={t('history')}>
+      <div className={s.chartLegend}>
+        {series.map((key) => (
+          <span key={key} className={s.series} data-series={key}>
+            {t(key)}{' '}
+            <strong>
+              {shortNumber(
+                points.reduce((n, p) => n + p[key], 0),
+                lang,
+              )}
+            </strong>
+          </span>
+        ))}
+      </div>
+      <div className={s.chartLayout}>
+        <div className={s.chartScale} aria-hidden="true">
+          {[4, 3, 2, 1, 0].map((mult) => (
+            <span key={mult}>{shortNumber(mult * step, lang)}</span>
+          ))}
+        </div>
+        <div className={s.plot}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {[0, 25, 50, 75, 100].map((level) => (
+              <line key={level} x1="0" x2="100" y1={level} y2={level} className={s.gridLine} />
+            ))}
+            {max > 0 && (
+              <>
+                <polygon points={'0,100 ' + line('views') + ' 100,100'} className={s.area} />
+                {series.map((key) => (
+                  <polyline key={key} data-series={key} points={line(key)} className={s.trace} />
+                ))}
+                <line className={s.cursor} x1={x(index)} x2={x(index)} y1="0" y2="100" />
+              </>
+            )}
+          </svg>
+          {max > 0 ? (
+            series.map((key) => (
+              <span
+                key={key}
+                data-series={key}
+                className={s.dot}
+                style={{ left: x(index) + '%', top: y(current[key]) + '%' }}
+              />
+            ))
+          ) : (
+            <span className={s.chartEmpty}>{t('noTraffic')}</span>
+          )}
+          <input
+            type="range"
+            min="0"
+            max={last}
+            step="1"
+            value={index}
+            aria-label={t('selectDay')}
+            aria-valuetext={[readable, t('views'), current.views, t('clicks'), current.clicks].join(' ')}
+            onChange={(e) => setCursor(e.currentTarget.valueAsNumber)}
+            onPointerMove={(e) => {
+              if (e.pointerType !== 'mouse') return
+              const rect = e.currentTarget.getBoundingClientRect()
+              setCursor(Math.round(((e.clientX - rect.left) / rect.width) * last))
+            }}
+          />
+        </div>
+        <div className={s.chartDates} aria-hidden="true">
+          {[0, 0.25, 0.5, 0.75, 1].map((pos) => (
+            <span key={pos}>{tick.format(new Date(points[Math.round(pos * last)].date))}</span>
+          ))}
+        </div>
+      </div>
+      <div className={s.chartReadout}>
+        <time dateTime={current.date}>{readable}</time>
+        {series.map((key) => (
+          <span key={key} className={s.series} data-series={key}>
+            {t(key)} <strong>{shortNumber(current[key], lang)}</strong>
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+const actionLabels: Record<Activity['action'], Key> = {
+  approve: 'didApprove',
+  reject: 'didReject',
+  retry: 'didRetry',
+  feature: 'didFeature',
+  unfeature: 'didUnfeature',
+  hide: 'didHide',
+  delete: 'didDelete',
+  block: 'didBlock',
+  unblock: 'didUnblock',
+}
+
+function ActivityLog({ data }: { data: Data }) {
+  const { lang, t, href } = useStudio()
+  const [query, setQuery] = useState('')
+  const [group, setGroup] = useState('')
+  const [limit, setLimit] = useState(20)
+  const members = new Map(data.users?.map((user) => [user.id, user.email]))
+  const tools = new Map(data.tools.map((tool) => [tool.slug, tool]))
+  const log = data.activity || []
+  const clock = new Intl.DateTimeFormat(lang, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'UTC',
+  })
+  const results = log.flatMap((entry) => {
+    const isUser = entry.action === 'block' || entry.action === 'unblock'
+    if (group && group !== (isUser ? 'user' : 'tool')) return []
+    const actor = (entry.actor && members.get(entry.actor)) || t('formerUser')
+    const tool = isUser || entry.action === 'delete' ? undefined : tools.get(entry.entity)
+    const name = (isUser ? members.get(entry.entity) : tool?.name) || entry.entity
+    const label = t(actionLabels[entry.action])
+    if (![actor, entry.entity, name, label].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+      return []
+    return [{ entry, actor, name, tool, label, isUser }]
+  })
+  return (
+    <div className={s.stack}>
+      <small>{t('recentChanges')}</small>
+      {!log.length ? (
+        <Empty title="noChanges" icon={History} />
+      ) : (
+        <>
+          <div className={s.filter}>
+            <SearchBox
+              query={query}
+              change={(value) => {
+                setQuery(value)
+                setLimit(20)
+              }}
+              label="actionSearch"
+            />
+            <select
+              aria-label={t('allActions')}
+              value={group}
+              onChange={(e) => {
+                setGroup(e.target.value)
+                setLimit(20)
+              }}
+              className={s.input}
+            >
+              <option value="">{t('allActions')}</option>
+              <option value="tool">{t('toolChanges')}</option>
+              <option value="user">{t('userChanges')}</option>
+            </select>
+          </div>
+          {!results.length ? (
+            <Empty title="noResults" icon={Search}>
+              <button
+                className={s.button}
+                onClick={() => {
+                  setGroup('')
+                  setQuery('')
+                }}
+              >
+                {t('clear')}
+              </button>
+            </Empty>
+          ) : (
+            <ol className={s.activityList}>
+              {results.slice(0, limit).map(({ entry, actor, name, tool, label, isUser }) => {
+                const tone = ['delete', 'block'].includes(entry.action)
+                  ? 'bad'
+                  : ['approve', 'unblock', 'feature'].includes(entry.action)
+                    ? 'ok'
+                    : ''
+                return (
+                  <li key={entry.id}>
+                    <span className={s.logIcon}>
+                      {isUser ? <Users size={17} /> : <ListChecks size={17} />}
+                    </span>
+                    <div>
+                      <div className={s.line}>
+                        <span className={s.badge} data-tone={tone}>
+                          {label}
+                        </span>
+                        {tool?.status === 'published' ? (
+                          <a className={s.link} href={href('tools/' + tool.slug)}>
+                            {name}
+                          </a>
+                        ) : (
+                          <strong>{name}</strong>
+                        )}
+                      </div>
+                      <small>
+                        {t('operator')} · {actor}
+                      </small>
+                    </div>
+                    <time dateTime={entry.createdAt}>{clock.format(new Date(entry.createdAt))}</time>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+          {results.length > limit && (
+            <button className={s.button} onClick={() => setLimit(limit + 20)}>
+              {t('more')} ({results.length - limit})
+            </button>
+          )}
+        </>
       )}
     </div>
   )

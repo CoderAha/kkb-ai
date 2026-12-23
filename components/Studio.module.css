@@ -923,3 +923,226 @@ select.input {
     height: 45px;
   }
 }
+
+/* Studio analytics */
+.between > .filter {
+  min-width: 0;
+  max-width: 100%;
+}
+.chartCard {
+  --chartViews: #b57c00;
+  --chartClicks: #04796f;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-theme='dark']) .chartCard {
+  --chartViews: #ffd653;
+  --chartClicks: #54d6c3;
+}
+.chartCard [data-series='views'] {
+  --series: var(--chartViews);
+}
+.chartCard [data-series='clicks'] {
+  --series: var(--chartClicks);
+}
+.chartLegend,
+.chartReadout,
+.series {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.series {
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.series strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+.series::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: var(--series);
+  border-radius: 50%;
+}
+.chartLegend strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.chartReadout {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.chartReadout time {
+  margin-right: auto;
+  color: var(--ink);
+  font-size: 13px;
+}
+.chartLayout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 166px auto;
+  gap: 12px;
+  line-height: 1;
+  font-size: 11px;
+  color: var(--muted);
+}
+.chartScale,
+.chartDates {
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+.chartScale {
+  flex-direction: column;
+  text-align: right;
+  margin-block: -5.5px;
+}
+.chartDates {
+  grid-column: 2;
+}
+.plot {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.plot svg,
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.plot svg {
+  overflow: visible;
+}
+.plot input {
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.plot:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.gridLine,
+.cursor,
+.trace {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.cursor {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+}
+.area {
+  fill: var(--chartViews);
+  opacity: 0.09;
+}
+.trace {
+  stroke: var(--series);
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dot {
+  position: absolute;
+  background: var(--series);
+  border: 2px solid var(--surface);
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.chartEmpty {
+  position: relative;
+  padding: 7px;
+  background: var(--surface);
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Moderation history */
+.activityList {
+  list-style: none;
+  display: grid;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.activityList li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 16px 20px;
+  align-items: center;
+}
+.activityList li + li {
+  border-top: 1px solid var(--line);
+}
+.activityList li > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.activityList time {
+  font-variant-numeric: tabular-nums;
+}
+.logIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--soft);
+  border-radius: 11px;
+}
+@media (max-width: 560px) {
+  .between > .filter {
+    width: 100%;
+  }
+  .chartCard {
+    padding: 15px;
+    gap: 16px;
+  }
+  .chartLayout {
+    grid-template-rows: 134px auto;
+    gap: 10px;
+  }
+  .chartReadout time {
+    width: 100%;
+  }
+  .chartLegend,
+  .chartReadout {
+    column-gap: 14px;
+  }
+  .activityList li {
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 10px;
+    padding: 14px;
+  }
+  .activityList time {
+    grid-column: 2;
+  }
+}
+@media (max-width: 380px) {
+  .chartDates span:nth-child(even) {
+    display: none;
+  }
+}
