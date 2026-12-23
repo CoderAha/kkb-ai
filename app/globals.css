@@ -1399,3 +1399,7 @@ small {
   letter-spacing: inherit;
   margin: 0;
 }
+.correction {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

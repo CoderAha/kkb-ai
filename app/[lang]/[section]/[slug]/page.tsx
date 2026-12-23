@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronRight, GitCompareArrows } from 'lucide-react'
-import { names, site, tr } from '@/lib/ui'
+import { relatedTools } from '@/lib/search'
+import { names, site, tr, repo } from '@/lib/ui'
 import { locale, meta, tools, Schema, itemlist } from '@/lib/seo'
 import { categories } from '@/lib/types'
 import { guides } from '@/lib/guides'
@@ -101,11 +102,7 @@ export default async function Page({ params }: Props) {
           [n.categories, '/categories'],
           [title, path],
         ]
-  const related = g
-    ? g.tools.flatMap((k) => all.filter((p) => p.slug === k))
-    : p
-      ? all.filter((v) => v.category === p.category && v.slug !== p.slug).slice(0, 4)
-      : []
+  const related = g ? g.tools.flatMap((k) => all.filter((p) => p.slug === k)) : p ? relatedTools(all, p) : []
   const data = p
     ? {
         '@type': 'SoftwareApplication',
@@ -173,7 +170,31 @@ export default async function Page({ params }: Props) {
               '价格与可用地区请以产品官网为准。',
               '料金・提供地域は公式サイトでご確認ください。',
             )}{' '}
-            · {new URL(p.url).hostname}
+            · {new URL(p.url).hostname} ·{' '}
+            <a
+              className="correction"
+              href={
+                repo +
+                '/issues/new?title=' +
+                encodeURIComponent(t('Listing correction', '资料纠错', '掲載情報の修正') + ' · ' + p.name) +
+                '&body=' +
+                encodeURIComponent(
+                  site +
+                    base +
+                    path +
+                    '\n\n' +
+                    t(
+                      'What should we update? Please include a public source. Keep account details private.',
+                      '请说明需要修改的内容，附上公开来源。请勿填写私人账号信息。',
+                      '修正点と公開情報のリンクをご記入ください。アカウント情報は公開しないでください。',
+                    ),
+                )
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('Suggest a correction', '反馈纠错', '修正を提案')} ↗
+            </a>
           </p>
         </article>
       ) : g ? (
@@ -204,7 +225,7 @@ export default async function Page({ params }: Props) {
             <h2>
               {g
                 ? t('Tools in this guide', '本篇用到的工具', '使用したツール')
-                : t('Alternatives to ' + p?.name, p?.name + ' 的同类工具', p?.name + ' の代替ツール')}
+                : t('Tools related to ' + p?.name, p?.name + ' 的同类工具', p?.name + ' の関連ツール')}
             </h2>
             {p && (
               <Link
