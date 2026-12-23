@@ -1,0 +1,30 @@
+{
+  "name": "kkb-ai-web",
+  "version": "1.0.0",
+  "private": true,
+  "homepage": "https://kkb.ai",
+  "license": "Apache-2.0",
+  "description": "Multilingual KKB.ai directory frontend with an offline editorial catalog",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "geist": "1.10.0",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

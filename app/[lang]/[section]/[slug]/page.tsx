@@ -1,0 +1,230 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
+import { names, site, tr } from '@/lib/ui'
+import { locale, meta, tools, Schema, itemlist } from '@/lib/seo'
+import { categories } from '@/lib/types'
+import { guides } from '@/lib/guides'
+import Explorer, { Card, Mark, DetailButtons } from '@/components/Explorer'
+type Props = {
+  params: Promise<{ lang: string; section: string; slug: string }>
+}
+async function resolve(params: Props['params']) {
+  const { lang, section, slug } = await params
+  const l = locale(lang),
+    n = names(l),
+    path = '/' + section + '/' + slug,
+    t = tr(l)
+  if (section === 'guides') {
+    const guide = guides.find((x) => x.slug === slug)
+    if (!guide) notFound()
+    return {
+      type: section,
+      guide,
+      title: guide.copy[l].title,
+      summary: guide.copy[l].summary,
+      path,
+      l,
+    }
+  }
+  if (section === 'categories') {
+    const cat = categories.find((k) => k === slug)
+    if (!cat) notFound()
+    const title = t(
+      'AI tools for ' + n.cat[cat].toLowerCase(),
+      'AI ' + n.cat[cat] + '工具',
+      n.cat[cat] + '向け AI ツール',
+    )
+    const subset = (await tools()).filter((p) => p.category === cat),
+      eg = subset
+        .slice(0, 3)
+        .map((x) => x.name)
+        .join(' · ')
+    return {
+      type: section,
+      cat,
+      title,
+      path,
+      l,
+      subset,
+      summary: t(
+        'Compare ' + eg + ' and other tools by use case and price.',
+        '按使用场景与价格比较 ' + eg + ' 等工具。',
+        eg + ' などを用途と価格で比較。',
+      ),
+    }
+  }
+  if (section === 'tools') {
+    const tool = (await tools()).find((p) => p.slug === slug)
+    if (!tool) notFound()
+    return {
+      type: section,
+      tool,
+      title: tool.name,
+      path,
+      l,
+      summary: tool.copy[l].tagline + ' ' + tool.copy[l].description.slice(0, 100),
+    }
+  }
+  notFound()
+}
+export async function generateMetadata({ params }: Props) {
+  const d = await resolve(params)
+  return meta(
+    d.l,
+    d.path,
+    d.tool
+      ? d.title + ' – ' + names(d.l).cat[d.tool.category] + ' · ' + names(d.l).price[d.tool.pricing]
+      : d.title,
+    d.summary,
+    true,
+    !!d.guide,
+  )
+}
+export default async function Page({ params }: Props) {
+  const { tool: p, guide: g, cat, title, path, l, summary, subset } = await resolve(params),
+    n = names(l),
+    t = tr(l),
+    base = '/' + l
+  const all = await tools()
+  const trail: [string, string][] = p
+    ? [
+        [n.cat[p.category], '/categories/' + p.category],
+        [p.name, path],
+      ]
+    : g
+      ? [
+          [n.guides, '/guides'],
+          [title, path],
+        ]
+      : [
+          [n.categories, '/categories'],
+          [title, path],
+        ]
+  const related = g
+    ? g.tools.flatMap((k) => all.filter((p) => p.slug === k))
+    : p
+      ? all.filter((v) => v.category === p.category && v.slug !== p.slug).slice(0, 4)
+      : []
+  const data = p
+    ? {
+        '@type': 'SoftwareApplication',
+        name: p.name,
+        applicationCategory: n.cat[p.category],
+        description: p.copy[l].description,
+        sameAs: p.url,
+        keywords: p.tags.join(', '),
+        ...(p.logo ? { image: new URL(p.logo, site).href } : {}),
+        ...(p.pricing === 'free' ? { isAccessibleForFree: true } : {}),
+        mainEntityOfPage: site + base + path,
+      }
+    : g
+      ? {
+          '@type': 'Article',
+          headline: title,
+          description: summary,
+          author: { '@id': site + '/#publisher' },
+          image: site + '/share.png',
+          articleBody: g.copy[l].steps.map((x) => x.body).join(' '),
+        }
+      : {
+          '@type': 'CollectionPage',
+          name: title,
+          description: summary,
+          mainEntity: itemlist(l, subset || []),
+        }
+  return (
+    <main className="wrap inside">
+      <Schema lang={l} path={path} data={data} trail={trail} />
+      <nav className="crumb">
+        <Link href={base}>{n.explore}</Link>
+        {trail.map(([s, u]) => (
+          <span key={u}>
+            <ChevronRight size={14} />
+            {u === path ? <b>{s}</b> : <Link href={base + u}>{s}</Link>}
+          </span>
+        ))}
+      </nav>
+      {p ? (
+        <article className="toolpage panel">
+          <div className="detailtitle">
+            <Mark tool={p} />
+            <div>
+              <h1>{title}</h1>
+              <div>
+                <Link href={base + '/categories/' + p.category}>{n.cat[p.category]}</Link> ·{' '}
+                {n.price[p.pricing]}
+              </div>
+            </div>
+          </div>
+          <div className="abouttool">
+            <h2>{p.copy[l].tagline}</h2>
+            <p>{p.copy[l].description}</p>
+            <div className="tags">
+              {p.tags.map((k) => (
+                <span key={k}>{k}</span>
+              ))}
+            </div>
+          </div>
+          <DetailButtons lang={l} tool={p} />
+          <p className="note">
+            {t(
+              'Check pricing and availability on the publisher’s website.',
+              '价格与可用地区请以产品官网为准。',
+              '料金・提供地域は公式サイトでご確認ください。',
+            )}{' '}
+            · {new URL(p.url).hostname}
+          </p>
+        </article>
+      ) : g ? (
+        <article className="prose">
+          <h1>{title}</h1>
+          <p>{summary}</p>
+          {g.copy[l].steps.map((v, i) => (
+            <section key={i}>
+              <h2>
+                {i + 1}. {v.heading}
+              </h2>
+              <p>{v.body}</p>
+            </section>
+          ))}
+        </article>
+      ) : cat ? (
+        <>
+          <div className="pagehead">
+            <h1>{title}</h1>
+            <p>{summary}</p>
+          </div>
+          <Explorer category={cat} lang={l} tools={subset} />
+        </>
+      ) : null}
+      {related.length > 0 && (
+        <>
+          <h2 className="related">
+            {g
+              ? t('Tools in this guide', '本篇用到的工具', '使用したツール')
+              : t('Alternatives to ' + p?.name, p?.name + ' 的同类工具', p?.name + ' の代替ツール')}
+          </h2>
+          <div className="grid">
+            {related.map((tool) => (
+              <Card key={tool.slug} lang={l} tool={tool} />
+            ))}
+          </div>
+        </>
+      )}
+      {p && guides.some((g) => g.tools.includes(p.slug)) && (
+        <div className="guides related">
+          {guides
+            .filter((g) => g.tools.includes(p.slug))
+            .map((g) => (
+              <Link href={base + '/guides/' + g.slug} key={g.slug}>
+                <span>{n.guides}</span>
+                <h3>{g.copy[l].title}</h3>
+                <ChevronRight />
+              </Link>
+            ))}
+        </div>
+      )}
+    </main>
+  )
+}

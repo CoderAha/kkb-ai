@@ -1,0 +1,41 @@
+import { names, tr } from '@/lib/ui'
+import { meta, locale, tools, Schema, itemlist } from '@/lib/seo'
+import Explorer from '@/components/Explorer'
+export const dynamic = 'force-dynamic'
+type Props = {
+  params: Promise<{ lang: string }>
+  searchParams: Promise<{ q?: string }>
+}
+export async function generateMetadata({ params, searchParams }: Props) {
+  const l = locale((await params).lang)
+  return meta(
+    l,
+    '',
+    tr(l)(
+      'AI Tools Directory – Discover & Compare AI Tools',
+      'AI 工具导航与实用指南',
+      'AI ツール検索・比較ガイド',
+    ),
+    names(l).summary,
+    !(await searchParams).q,
+  )
+}
+export default async function Page({ params, searchParams }: Props) {
+  const lang = locale((await params).lang),
+    all = await tools(),
+    q = (await searchParams).q
+  return (
+    <main className="wrap homepage">
+      <Schema
+        lang={lang}
+        data={{
+          '@type': 'CollectionPage',
+          name: names(lang).title,
+          description: names(lang).summary,
+          mainEntity: itemlist(lang, all.slice(0, 16)),
+        }}
+      />
+      <Explorer tools={all} lang={lang} initial={typeof q === 'string' ? q.slice(0, 96) : ''} />
+    </main>
+  )
+}

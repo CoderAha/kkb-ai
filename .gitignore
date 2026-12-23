@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.vercel/
+.kkb/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+*.key
+AGENTS.md

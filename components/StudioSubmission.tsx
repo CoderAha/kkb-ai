@@ -1,0 +1,410 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, Check, Eye, Lightbulb, LogIn, Send } from 'lucide-react'
+import { categories, langs, prices, type Category, type Lang, type Price, type User } from '@/lib/types'
+import {
+  api,
+  Failure,
+  host,
+  Load,
+  Logo,
+  Notice,
+  SubmitButton,
+  track,
+  useAction,
+  useStudio,
+  type Data,
+  type Submission,
+} from './StudioCommon'
+import { errorKey, type Key } from './StudioText'
+import s from './Studio.module.css'
+
+export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
+  const { t, href } = useStudio()
+  const next =
+    typeof window === 'undefined'
+      ? ''
+      : '?next=' + encodeURIComponent(window.location.pathname + window.location.search)
+  return (
+    <section className={s.auth}>
+      <div className={s.authHead}>
+        <span className={s.heroIcon}>
+          <LogIn />
+        </span>
+        <div>
+          <h1>{t('requiredLogin')}</h1>
+          <p className={s.intro}>{t(forSubmit ? 'submitLogin' : 'signInMsg')}</p>
+        </div>
+      </div>
+      <a href={href('login') + next} className={s.button + ' ' + s.primary}>
+        {t('login')}
+        <ArrowRight size={16} />
+      </a>
+      <div className={s.authFoot}>
+        {t('needAccount')}
+        <a className={s.link} href={href('register') + next}>
+          {t('register')}
+        </a>
+      </div>
+    </section>
+  )
+}
+export function StudioSubmission({ edit, adminEdit }: { edit: string; adminEdit: boolean }) {
+  const { t, href } = useStudio()
+  const [info, setInfo] = useState<{ user: User | null; tool?: Submission } | null>(null)
+  const [error, setError] = useState<Key | null>(null)
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    const ctl = new AbortController()
+    const load = async () => {
+      if (edit) {
+        const data = await api<Data>(adminEdit ? 'admin' : 'dashboard', undefined, ctl.signal)
+        const tool = data.tools.find((item) => item.slug === edit)
+        if (!tool) throw 'NOT_FOUND'
+        setInfo({ user: data.user, tool })
+      } else setInfo(await api<{ user: User | null }>('me', undefined, ctl.signal))
+    }
+    load().catch((e) => {
+      if (!ctl.signal.aborted) setError(errorKey(e))
+    })
+    return () => ctl.abort()
+  }, [edit, adminEdit])
+  const destination = adminEdit ? 'admin' : 'dashboard'
+  if (error === 'UNAUTHORIZED' || (info && !info.user)) return <LoginGate forSubmit />
+  if (error)
+    return (
+      <div className={s.stack}>
+        <Failure error={error} />
+        <div className={s.line}>
+          <a href={href('dashboard')} className={s.button}>
+            {t('dashboard')}
+          </a>
+          <button className={s.button} onClick={() => location.reload()}>
+            {t('retry')}
+          </button>
+        </div>
+      </div>
+    )
+  if (!info) return <Load />
+  if (done)
+    return (
+      <section className={s.auth} role="status">
+        <span className={s.heroIcon}>
+          <Check />
+        </span>
+        <div>
+          <h1>{t('sent')}</h1>
+          <p className={s.intro}>{t(adminEdit ? 'queueHint' : 'sentMsg')}</p>
+        </div>
+        <a className={s.button + ' ' + s.primary} href={href(destination)}>
+          {t(destination)}
+          <ArrowRight size={16} />
+        </a>
+        <a href={href('submit')} className={s.link}>
+          {t('newSubmit')}
+        </a>
+      </section>
+    )
+  return (
+    <SubmissionForm
+      tool={info.tool}
+      back={destination}
+      onDone={() => {
+        setDone(true)
+        window.scrollTo(0, 0)
+      }}
+    />
+  )
+}
+
+function parseTags(value: string) {
+  return Array.from(
+    new Set(
+      value
+        .split(/[,，、]/)
+        .map((v) => v.trim())
+        .filter(Boolean),
+    ),
+  )
+}
+function SubmissionForm({
+  tool,
+  back,
+  onDone,
+}: {
+  tool?: Submission
+  back: 'dashboard' | 'admin'
+  onDone: () => void
+}) {
+  const { lang, t, href } = useStudio()
+  const { busy, run, error, setError } = useAction()
+  const [source, setSource] = useState<Lang>(tool?.lang || lang)
+  const [category, setCategory] = useState<Category | ''>(tool?.category || '')
+  const [pricing, setPricing] = useState<Price | ''>(tool?.pricing || '')
+  const [name, setName] = useState(tool?.name || '')
+  const [url, setUrl] = useState(tool?.url || '')
+  const [logo, setLogo] = useState(tool?.logo?.startsWith('https://') ? tool.logo : '')
+  const [tagline, setTagline] = useState(tool?.copy[source]?.tagline || '')
+  const [description, setDescription] = useState(tool?.copy[source]?.description || '')
+  const [tags, setTags] = useState(tool?.tags.join(', ') || '')
+  const tagList = parseTags(tags)
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (tagList.length > 10 || tagList.some((tag) => tag.length > 40)) {
+      setError('badTags')
+      return
+    }
+    if (!name.trim() || tagline.trim().length < 3 || description.trim().length < 10) {
+      setError('INVALID_INPUT')
+      return
+    }
+    if (!/^https?:\/\//i.test(url.trim()) || (logo.trim() && !/^https:\/\//i.test(logo.trim()))) {
+      setError('INVALID_URL')
+      return
+    }
+    void run(async () => {
+      await api('submit', {
+        slug: tool?.slug,
+        revision: tool?.revision,
+        name: name.trim(),
+        url: url.trim(),
+        logo: logo.trim() || undefined,
+        category,
+        pricing,
+        tags: tagList,
+        lang: source,
+        tagline: tagline.trim(),
+        description: description.trim(),
+      })
+      track('submit_tool')
+      onDone()
+    })
+  }
+  return (
+    <>
+      <div className={s.stack}>
+        <div>
+          <a className={s.crumb} href={href(back)}>
+            <ArrowLeft size={15} />
+            {t(back)}
+          </a>
+        </div>
+        <div>
+          <h1>{t(tool ? 'edit' : 'submit')}</h1>
+          <p className={s.intro}>{t('submitMsg')}</p>
+        </div>
+      </div>
+      <div className={s.split}>
+        <form className={s.sheet} onSubmit={submit}>
+          {tool?.status === 'published' && <Notice>{t('recheck')}</Notice>}
+          {tool?.reason && <Notice>{tool.reason}</Notice>}
+          <div className={s.formColumns}>
+            <label className={s.field}>
+              {t('name')}
+              <input
+                className={s.input}
+                name="name"
+                required
+                maxLength={80}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t('nameHint')}
+              />
+            </label>
+            <label className={s.field}>
+              {t('lang')}
+              <select
+                className={s.input}
+                name="lang"
+                required
+                value={source}
+                onChange={(e) => setSource(e.target.value as Lang)}
+              >
+                {langs.map((v) => (
+                  <option value={v} key={v}>
+                    {t(v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className={s.field}>
+            {t('website')}
+            <input
+              className={s.input}
+              autoCapitalize="none"
+              spellCheck={false}
+              type="url"
+              name="url"
+              required
+              maxLength={2048}
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://example.com"
+            />
+          </label>
+          <label className={s.field}>
+            <span className={s.fieldHead}>
+              {t('logo')}
+              <small>{t('optional')}</small>
+            </span>
+            <input
+              className={s.input}
+              autoCapitalize="none"
+              spellCheck={false}
+              type="url"
+              name="logo"
+              maxLength={2048}
+              value={logo}
+              onChange={(e) => setLogo(e.target.value)}
+              placeholder="https://example.com/logo.png"
+            />
+          </label>
+          <div className={s.formColumns}>
+            <label className={s.field}>
+              {t('category')}
+              <select
+                className={s.input}
+                name="category"
+                value={category}
+                required
+                onChange={(e) => setCategory(e.target.value as Category)}
+              >
+                <option value="" disabled>
+                  {t('choose')}
+                </option>
+                {categories.map((v) => (
+                  <option key={v} value={v}>
+                    {t(v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={s.field}>
+              {t('price')}
+              <select
+                className={s.input}
+                name="pricing"
+                value={pricing}
+                required
+                onChange={(e) => setPricing(e.target.value as Price)}
+              >
+                <option value="" disabled>
+                  {t('choose')}
+                </option>
+                {prices.map((v) => (
+                  <option key={v} value={v}>
+                    {t(v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className={s.field}>
+            <span className={s.fieldHead}>
+              {t('tagline')}
+              <small>{tagline.length} / 200</small>
+            </span>
+            <input
+              className={s.input}
+              lang={source}
+              name="tagline"
+              value={tagline}
+              required
+              minLength={3}
+              maxLength={200}
+              placeholder={t('taglineHint')}
+              onChange={(e) => setTagline(e.target.value)}
+            />
+          </label>
+          <label className={s.field}>
+            <span className={s.fieldHead}>
+              {t('description')}
+              <small>{description.length} / 3000</small>
+            </span>
+            <textarea
+              className={s.input}
+              lang={source}
+              name="description"
+              value={description}
+              required
+              rows={6}
+              minLength={10}
+              maxLength={3000}
+              placeholder={t('descHint')}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
+          <label className={s.field}>
+            <span className={s.fieldHead}>
+              {t('tags')}
+              <small>{t('optional')}</small>
+            </span>
+            <input
+              className={s.input}
+              name="tags"
+              value={tags}
+              placeholder={t('tagsHint')}
+              maxLength={500}
+              onChange={(e) => setTags(e.target.value)}
+            />
+          </label>
+          <label className={s.tick}>
+            <input type="checkbox" required name="rights" />
+            {t('rights')}
+          </label>
+          <Failure error={error} />
+          <div className={s.actions}>
+            <SubmitButton label="send" busy={busy} icon={<Send size={16} />} />
+            <a href={href(back)} className={s.button}>
+              {t('cancel')}
+            </a>
+          </div>
+        </form>
+        <aside className={s.aside}>
+          <div className={s.sheet}>
+            <div className={s.asideTitle}>
+              <Eye size={17} />
+              {t('preview')}
+            </div>
+            <div className={s.preview}>
+              <div className={s.identifier}>
+                <Logo
+                  name={name}
+                  logo={tool?.logo?.startsWith('/brands/') && !logo ? tool.logo : undefined}
+                />
+                <div>
+                  <h3>{name || t('name')}</h3>
+                  <small>{host(url) || 'example.com'}</small>
+                </div>
+              </div>
+              <p lang={source}>{tagline || t('taglineHint')}</p>
+              <div className={s.chips}>
+                <span className={s.badge}>{t(category || 'category')}</span>
+                <span className={s.badge} data-tone="wait">
+                  {t(pricing || 'price')}
+                </span>
+                {tagList.slice(0, 3).map((tag) => (
+                  <span className={s.badge} key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className={s.sheet}>
+            <div className={s.asideTitle}>
+              <Lightbulb size={17} />
+              {t('rules')}
+            </div>
+            <ol>
+              <li>{t('ruleUrl')}</li>
+              <li>{t('ruleCopy')}</li>
+              <li>{t('ruleLang')}</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </>
+  )
+}
