@@ -1,3 +1,4 @@
+import { guidesFor } from '@/lib/choices'
 import { clientTools } from '@/lib/specs'
 import { initialFilters, isFiltered } from '@/lib/results'
 import { DiscoverBar } from '@/components/Collections'
@@ -47,6 +48,11 @@ export default async function Page({ params, searchParams }: Props) {
         tools={clientTools(all, lang)}
         lang={lang}
         initial={initial}
+        choices={guidesFor(all, lang).map(({ group, alt, vs }) => ({
+          keys: group.flatMap(({ tool }) => [tool.name, tool.slug]),
+          alt,
+          vs,
+        }))}
         shortcuts={<DiscoverBar lang={lang} tools={all} />}
       />
     </main>

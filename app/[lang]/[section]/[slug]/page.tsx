@@ -1,3 +1,6 @@
+import { productMeta } from '@/lib/product-meta'
+import { guidesFor } from '@/lib/choices'
+import { choicesText } from '@/lib/choice-labels'
 import { initialFilters, isFiltered } from '@/lib/results'
 import { SpecDetails } from '@/components/PickFacts'
 import { clientTools, selectionFor } from '@/lib/specs'
@@ -94,13 +97,12 @@ async function resolve(params: Props['params']) {
 }
 export async function generateMetadata({ params, searchParams }: Props) {
   const d = await resolve(params)
+  const search = d.tool ? productMeta(d.tool, d.l) : { title: d.title, description: d.summary }
   return meta(
     d.l,
     d.path,
-    d.tool
-      ? d.title + ' – ' + names(d.l).cat[d.tool.category] + ' · ' + names(d.l).price[d.tool.pricing]
-      : d.title,
-    d.summary,
+    search.title,
+    search.description,
     !(d.cat && isFiltered(await searchParams)),
     !!d.guide,
     d.tool ? (d.tool.updatedAt ?? editorialDate) : contentDate(d.subset ?? []),
@@ -113,6 +115,7 @@ export default async function Page({ params, searchParams }: Props) {
     base = '/' + l
   const labels = pickText[l]
   const all = await tools()
+  const editorial = p && guidesFor(all, l).find((g) => g.group.some((x) => x.tool.slug === p.slug))
   const alternative =
     p &&
     [p.name, p.slug]
@@ -267,6 +270,17 @@ export default async function Page({ params, searchParams }: Props) {
           />
         </>
       ) : null}
+      {editorial && (
+        <section className="guides related">
+          {[editorial.alt, editorial.vs].map((x) => (
+            <Link prefetch={false} key={x.path} href={base + x.path}>
+              <span>{choicesText(l).hub}</span>
+              <h3>{x.title}</h3>
+              <ChevronRight />
+            </Link>
+          ))}
+        </section>
+      )}
       {p && <InCollections tool={p} tools={all} lang={l} />}
       {related.length > 0 && (
         <>
@@ -282,7 +296,14 @@ export default async function Page({ params, searchParams }: Props) {
             {p && (
               <div className="related-options">
                 {alternative && (
-                  <Link className="minor" href={base + '?q=' + encodeURIComponent(alternative)}>
+                  <Link
+                    className="minor"
+                    href={
+                      editorial?.group[0].tool.slug === p?.slug && editorial
+                        ? base + editorial.alt.path
+                        : base + '?q=' + encodeURIComponent(alternative)
+                    }
+                  >
                     {labels.alternatives}
                   </Link>
                 )}

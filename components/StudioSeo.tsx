@@ -287,6 +287,16 @@ export default function StudioSeo({ snapshot }: { snapshot: Data }) {
             <FileText size={17} aria-hidden />
             <External url={sitemap.url} name={label('sitemap')} />
             <strong>{n(sitemap.total)} URL</strong>
+            {['kkb.ai', 'fh6.kkb.ai'].map((host) => (
+              <External
+                key={host}
+                name={'Ahrefs · ' + host}
+                url={
+                  'https://app.ahrefs.com/site-explorer/overview?mode=prefix&target=' +
+                  encodeURIComponent(host + '/')
+                }
+              />
+            ))}
           </div>
           <p className={s.muted}>{label('notice')}</p>
         </div>

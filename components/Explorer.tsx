@@ -3,6 +3,7 @@ import { dimensions, fields, matchesSelection, label as accessLabel } from '@/li
 import { allText } from '@/lib/all-text'
 import { SpecDetails } from '@/components/PickFacts'
 import { useRef, useState, useEffect } from 'react'
+import { choicesText } from '@/lib/choice-labels'
 import { modelNav } from '@/lib/models/types'
 import Link from 'next/link'
 import {
@@ -298,6 +299,9 @@ export function Compare({
           </button>
         )}
       </div>
+      <Link className="all-products" prefetch={false} href={'/' + lang + '/alternatives'}>
+        {choicesText(lang).hub} <ArrowRight size={15} />
+      </Link>
       {choices.length > items.length && (
         <p className="compare-notice" role="status">
           {pickText[lang].gone}
@@ -347,6 +351,7 @@ export default function Explorer({
   category,
   initial,
   shortcuts,
+  choices = [],
   rank = false,
 }: {
   lang: Lang
@@ -354,6 +359,7 @@ export default function Explorer({
   category?: Category
   initial?: Filters
   shortcuts?: React.ReactNode
+  choices?: { keys: string[]; alt: { title: string; path: string }; vs: { title: string; path: string } }[]
   rank?: boolean
 }) {
   const n = names(lang),
@@ -369,6 +375,12 @@ export default function Explorer({
     },
   )
   const { q, cat, price, list } = filters
+  const term = q.trim().toLowerCase()
+  const related =
+    term.length >= 3 &&
+    choices.find((c) =>
+      c.keys.some((key) => term.includes(key.toLowerCase()) || key.toLowerCase().startsWith(term)),
+    )
   const sort = filters.sort === 'auto' && !q.trim() ? 'picks' : filters.sort
   const bestMatch: Record<Lang, string> = {
     en: 'Best match',
@@ -695,6 +707,16 @@ export default function Explorer({
             </button>
           )}
         </div>
+        {related && (
+          <nav className="spec-filters" aria-label={choicesText(lang).hub}>
+            {[related.alt, related.vs].map((x) => (
+              <Link key={x.path} className="minor" prefetch={false} href={'/' + lang + x.path}>
+                {x.title}
+                <ArrowRight size={15} />
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className={list ? 'grid list' : 'grid'}>
           {filtered.slice(0, max).map((p, i) => (
             <Card lang={lang} tool={p} key={p.slug} rank={rank ? i + 1 : undefined} />
@@ -730,6 +752,11 @@ export default function Explorer({
             <ChevronDown size={16} />
           </button>
         ) : null}
+        {q.trim() && (
+          <Link className="all-products" href={'/' + lang + '/alternatives'} prefetch={false}>
+            {choicesText(lang).hub} <ArrowRight size={15} />
+          </Link>
+        )}
         {home && (
           <Link className="all-products" href={'/' + lang + '/all'} prefetch={false}>
             {allText[lang].title} <ArrowRight size={15} />

@@ -69,7 +69,9 @@ export function filterUrl(url: URL, filters: Filters, category?: Category, rank 
 
 function isCampaign(params: URLSearchParams, key: string) {
   return (
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].includes(key) &&
+    ['utm_source', 'ref', 'via', 'source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].includes(
+      key,
+    ) &&
     params.getAll(key).length === 1 &&
     !!tag(params.get(key) || '')
   )

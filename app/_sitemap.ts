@@ -1,3 +1,4 @@
+import { guidesFor, choiceDate } from '../lib/choices'
 import { modelPaths, modelUpdated } from '../lib/models/types'
 import type { MetadataRoute } from 'next'
 import { type directory, localURL, variants } from '../lib/discovery'
@@ -25,6 +26,10 @@ export default function sitemap(
   ]
   const pages: Array<{ path: string; updatedAt?: string }> = [
     ...fixed.map((path) => ({ path })),
+    { path: '/alternatives', updatedAt: choiceDate },
+    ...guidesFor(tools, lang).flatMap((g) =>
+      [g.alt, g.vs].map((item) => ({ path: item.path, updatedAt: choiceDate })),
+    ),
     ...modelPaths.map((path) => ({ path, updatedAt: modelUpdated })),
     ...selections(tools).map(({ key }) => ({ path: '/collections/' + key })),
     ...categories.map((id) => ({ path: '/categories/' + id })),

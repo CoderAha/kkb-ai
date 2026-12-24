@@ -1,5 +1,6 @@
 'use client'
 import { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react'
+import { choicesText } from '@/lib/choice-labels'
 import { modelNav } from '@/lib/models/types'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -338,6 +339,9 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
                 {n[s]}
               </Link>
             ))}
+            <Link href={home + '/alternatives'} prefetch={false}>
+              {choicesText(lang).hub}
+            </Link>
             <Link href={home + '/models'} prefetch={false}>
               {modelNav[lang]}
             </Link>

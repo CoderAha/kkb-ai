@@ -1,3 +1,5 @@
+import { choicesText } from '../../lib/choice-labels'
+import { guidesFor } from '../../lib/choices'
 import { kinds } from '../../lib/models/types'
 import { modelText, heading } from '../../lib/models/text'
 import { allText } from '../../lib/all-text'
@@ -33,6 +35,10 @@ export async function GET(req: Request) {
     ...langs.map((code) => '- [' + langLabel[code] + '](' + localURL(code) + ')'),
     '- [' + allText[lang].title + '](' + localURL(lang, '/all') + ')',
     '- [' + weeklyText[lang].title + '](' + localURL(lang, '/weekly') + ')',
+    '- [' + choicesText(lang).hub + '](' + localURL(lang, '/alternatives') + ')',
+    ...guidesFor(tools, lang).flatMap((g) =>
+      [g.alt, g.vs].map((x) => '- [' + md(x.title) + '](' + localURL(lang, x.path) + ')'),
+    ),
     '- [' + labels.rankings + '](' + localURL(lang, '/rankings') + ')',
     '- [' + labels.about + '](' + localURL(lang, '/about') + ')',
     '',

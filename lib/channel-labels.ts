@@ -9,6 +9,7 @@ export function tag(value = '') {
     !/^[a-z][a-z0-9._-]{0,47}$/i.test(value) ||
     /^(direct|unknown)$/i.test(value) ||
     value.includes('..') ||
+    /^(?:token|bearer|password|session|secret|auth|sk|ghp|api[_.-]?key)[_.-]/i.test(value) ||
     identifier.test(value) ||
     privateHost.test(value)
   )
@@ -23,7 +24,7 @@ export function externalHost(value: string, ownHost: string) {
     labels.length < 2 ||
     !/^[a-z]{2,24}$/.test(labels.at(-1)!) ||
     labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
-    privateHost.test(host) ||
+    (privateHost.test(host) && host !== 'fh6.kkb.ai') ||
     identifier.test(host) ||
     host === ownHost.toLowerCase().replace(/^www\./, '')
   )

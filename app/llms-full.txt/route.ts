@@ -1,3 +1,5 @@
+import { choicesText } from '../../lib/choice-labels'
+import { guidesFor } from '../../lib/choices'
 import { entries } from '../../lib/models/catalog'
 import { kinds } from '../../lib/models/types'
 import { modelText, heading } from '../../lib/models/text'
@@ -27,6 +29,10 @@ export async function GET(req: Request) {
       '',
       '- [' + allText[lang].title + '](' + localURL(lang, '/all') + ')',
       '- [' + weeklyText[lang].title + '](' + localURL(lang, '/weekly') + ')',
+      '- [' + choicesText(lang).hub + '](' + localURL(lang, '/alternatives') + ')',
+      ...guidesFor(tools, lang).flatMap((g) =>
+        [g.alt, g.vs].map((x) => '- [' + md(x.title) + '](' + localURL(lang, x.path) + ')'),
+      ),
       '',
       t(
         'Quoted passages describe a product. Confirm prices and limits with the publisher.',
