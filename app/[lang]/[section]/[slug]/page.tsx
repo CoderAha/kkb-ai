@@ -1,6 +1,7 @@
 import { initialFilters, isFiltered } from '@/lib/results'
-import { PickFacts } from '@/components/PickFacts'
-import { selections } from '@/lib/topics'
+import { SpecDetails } from '@/components/PickFacts'
+import { clientTools, selectionFor } from '@/lib/specs'
+import { label } from '@/lib/access-ui'
 import { DateListed, InCollections } from '@/components/Collections'
 import { pickText } from '@/lib/pick-text'
 import { safeSearch } from '@/lib/search-filters'
@@ -132,11 +133,13 @@ export default async function Page({ params, searchParams }: Props) {
           [title, path],
         ]
   const related = g ? g.tools.flatMap((k) => all.filter((p) => p.slug === k)) : p ? relatedTools(all, p) : []
+  const info = p ? selectionFor(p, l) : undefined
   const data = p
     ? {
         '@type': 'SoftwareApplication',
         name: p.name,
         applicationCategory: n.cat[p.category],
+        ...(info ? { operatingSystem: info.os.map((k) => label(l, k)).join(', ') } : {}),
         description: p.copy[l].description,
         sameAs: p.url,
         keywords: p.tags.join(', '),
@@ -196,9 +199,7 @@ export default async function Page({ params, searchParams }: Props) {
           <div className="abouttool">
             <h2>{p.copy[l].tagline}</h2>
             <p>{p.copy[l].description}</p>
-            {selections(all).some((g) => g.entries.some((e) => e.tool.slug === p.slug)) && (
-              <PickFacts lang={l} slug={p.slug} />
-            )}
+            <SpecDetails lang={l} slug={p.slug} spec={info} />
             <div className="tags">
               {p.tags.map((k) => (
                 <span key={k}>{k}</span>
@@ -261,7 +262,7 @@ export default async function Page({ params, searchParams }: Props) {
           <Explorer
             category={cat}
             lang={l}
-            tools={subset}
+            tools={clientTools(subset, l)}
             initial={initialFilters(await searchParams, cat)}
           />
         </>

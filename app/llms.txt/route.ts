@@ -1,3 +1,5 @@
+import { allText } from '../../lib/all-text'
+import { weeklyText } from '../../lib/weekly-text'
 import { selections } from '../../lib/topics'
 import { pickText } from '../../lib/pick-text'
 import { pickCopy } from '../../lib/pick-copy'
@@ -27,6 +29,8 @@ export async function GET(req: Request) {
     '## ' + labels.explore,
     '',
     ...langs.map((code) => '- [' + langLabel[code] + '](' + localURL(code) + ')'),
+    '- [' + allText[lang].title + '](' + localURL(lang, '/all') + ')',
+    '- [' + weeklyText[lang].title + '](' + localURL(lang, '/weekly') + ')',
     '- [' + labels.rankings + '](' + localURL(lang, '/rankings') + ')',
     '- [' + labels.about + '](' + localURL(lang, '/about') + ')',
     '',

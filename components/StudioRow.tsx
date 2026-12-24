@@ -48,6 +48,8 @@ export function StudioRow({
   const [open, setOpen] = useState(audit)
   const [confirm, setConfirm] = useState<Confirm | null>(null)
   const [locale, setLocale] = useState<Lang>(tool.lang)
+  const m = makerText[lang]
+  const draft = tool.draft
   const active = tool.status === 'published'
   const pending = tool.status === 'pending'
   const text = tool.copy[locale]
@@ -95,7 +97,20 @@ export function StudioRow({
           >
             {t(tool.status)}
           </span>
-          {active && (
+          {draft && (
+            <span
+              className={s.badge}
+              data-tone={draft.status === 'pending' && draft.translation !== 'failed' ? 'wait' : 'bad'}
+            >
+              {m.draft} ·{' '}
+              {t(
+                draft.translation === 'failed' || draft.translation === 'running'
+                  ? draft.translation
+                  : draft.status,
+              )}
+            </span>
+          )}
+          {active && !draft && (
             <span title={t('translation')} className={s.badge} data-tone={status === 'failed' ? 'bad' : ''}>
               <Languages size={13} />
               {t(status === 'pending' ? 'transPending' : status)}
@@ -103,7 +118,15 @@ export function StudioRow({
           )}
         </div>
       </div>
-      {tool.reason && (
+      {draft?.reason && (
+        <Notice>
+          <strong>
+            {m.draft} · {t('feedback')}
+          </strong>
+          <p>{draft.reason}</p>
+        </Notice>
+      )}
+      {tool.reason && tool.reason !== draft?.reason && (
         <Notice>
           <strong>{t('feedback')}</strong>
           <p>{tool.reason}</p>
@@ -137,7 +160,7 @@ export function StudioRow({
             }}
             disabled={busy}
           >
-            {t(open ? 'collapse' : pending && admin ? 'review' : 'details')}
+            {t(open ? 'collapse' : (pending || draft?.status === 'pending') && admin ? 'review' : 'details')}
             {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
           <a
@@ -159,8 +182,14 @@ export function StudioRow({
         </time>
       </div>
       {active && !admin && <ListingLinks slug={tool.slug} />}
+      {open && draft && <DraftPanel tool={tool} admin={admin} afterUpdate={afterUpdate} />}
       {open && (
         <div className={s.detail}>
+          {draft && (
+            <h3>
+              {active ? m.live : t(tool.status)} · {tool.name}
+            </h3>
+          )}
           <div className={s.between}>
             {tool.owner && (
               <span className={s.muted}>
@@ -211,7 +240,7 @@ export function StudioRow({
               </a>
             </div>
           )}
-          {admin && (
+          {admin && !(draft && audit) && (
             <>
               <Failure error={error} />
               {confirm ? (
@@ -248,7 +277,7 @@ export function StudioRow({
                         <Star size={15} />
                         {t(tool.featured ? 'unfeature' : 'feature')}
                       </button>
-                      {status !== 'running' && (
+                      {status !== 'running' && draft?.status !== 'pending' && (
                         <button className={s.button} disabled={busy} onClick={() => review('retry')}>
                           <Languages size={16} />
                           {t('retranslate')}
@@ -296,6 +325,140 @@ export function StudioRow({
         </div>
       )}
     </article>
+  )
+}
+
+function DraftPanel({
+  tool,
+  admin,
+  afterUpdate,
+}: {
+  tool: Submission
+  admin: boolean
+  afterUpdate: () => Promise<void>
+}) {
+  const { lang, t } = useStudio()
+  const { busy, error, run, setError } = useAction()
+  const [confirm, setConfirm] = useState(false)
+  const m = makerText[lang]
+  const draft = tool.draft
+  if (!draft) return null
+  const { name, url, logo, pricing, category, tags } = draft
+  const content = draft.copy[draft.lang]
+  const pending = draft.status === 'pending'
+  const review = (action: 'approve' | 'retry' | 'reject' | 'withdraw', reason?: string) => {
+    const { slug, revision } = tool
+    void run(async () => {
+      if (action === 'withdraw') await api('submit', { slug, revision, withdraw: true })
+      else await api('review', { slug, revision, draft: true, action, reason })
+      setConfirm(false)
+      await afterUpdate()
+    })
+  }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const reason = String(new FormData(event.currentTarget).get('reason') || '').trim()
+    if (admin && !reason) {
+      setError('INVALID_INPUT')
+      return
+    }
+    review(admin ? 'reject' : 'withdraw', reason)
+  }
+  return (
+    <section className={s.detail} aria-label={m.draft}>
+      <div className={s.between}>
+        <h3>
+          {m.draft} · {name}
+        </h3>
+        <time dateTime={draft.updatedAt}>{dateStr(draft.updatedAt, lang)}</time>
+      </div>
+      <div className={s.chips}>
+        <span className={s.badge} data-tone={pending ? 'wait' : 'bad'}>
+          {t(draft.status)}
+        </span>
+        {draft.translation !== 'pending' && (
+          <span className={s.badge} data-tone={draft.translation === 'failed' ? 'bad' : 'wait'}>
+            {t(draft.translation)}
+          </span>
+        )}
+        <small>
+          {t(draft.lang)} · {t(category)} · {t(pricing)}
+        </small>
+      </div>
+      {content && (
+        <div className={s.stack} lang={draft.lang}>
+          <strong>{content.tagline}</strong>
+          <p>{content.description}</p>
+        </div>
+      )}
+      {!!tags.length && (
+        <div className={s.chips}>
+          {tags.map((tag) => (
+            <span key={tag} className={s.badge}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+      <div>
+        <a className={s.link} href={url} target="_blank" rel="noopener noreferrer nofollow ugc">
+          {url}
+          <ExternalLink size={14} />
+        </a>
+      </div>
+      {logo?.startsWith('https://') && (
+        <div>
+          <a className={s.crumb} href={logo} target="_blank" rel="noopener noreferrer nofollow ugc">
+            {t('logo')} · {logo}
+            <ExternalLink size={14} />
+          </a>
+        </div>
+      )}
+      {tool.status === 'published' && <small>{m.recheck}</small>}
+      <Failure error={error} />
+      {confirm ? (
+        <form onSubmit={submit} className={s.stack}>
+          {admin ? (
+            <label className={s.field}>
+              {t('reason')}
+              <textarea autoFocus name="reason" required maxLength={1000} className={s.input} />
+            </label>
+          ) : (
+            <strong>{m.confirmWithdraw}</strong>
+          )}
+          <div className={s.actions}>
+            <SubmitButton danger busy={busy} label={admin ? 'reject' : 'confirm'} />
+            <button type="button" className={s.button} onClick={() => setConfirm(false)} disabled={busy}>
+              {t('cancel')}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className={s.actions}>
+          {admin && pending && (
+            <button
+              type="button"
+              className={s.button + ' ' + s.primary}
+              disabled={busy || draft.translation === 'running'}
+              onClick={() => review(draft.translation === 'failed' ? 'retry' : 'approve')}
+            >
+              <Check size={16} />
+              {draft.translation === 'failed' ? t('retranslate') : m.approveDraft}
+            </button>
+          )}
+          {((admin && pending) || (!admin && tool.status === 'published')) && (
+            <button type="button" className={s.button} disabled={busy} onClick={() => setConfirm(true)}>
+              {admin ? t('reject') : m.withdraw}
+            </button>
+          )}
+          {busy && (
+            <span role="status" className={s.muted}>
+              {t('working')}
+            </span>
+          )}
+        </div>
+      )}
+    </section>
   )
 }
 

@@ -1,7 +1,8 @@
+import { fields } from './access-ui'
 import { readFilters } from './search-filters'
 import type { Category } from './types'
 type Query = Record<string, string | string[] | undefined>
-const keys = ['q', 'price', 'cat', 'sort', 'view']
+const keys = ['q', 'price', 'cat', 'sort', 'view', ...fields]
 export function isFiltered(params: Query) {
   return keys.some((k) => params[k] !== undefined)
 }

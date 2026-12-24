@@ -173,7 +173,11 @@ export function StudioSubmission({ edit, adminEdit }: { edit: string; adminEdit:
         ) : (
           <div>
             <h1>{t('sent')}</h1>
-            <p className={s.intro}>{t(adminEdit ? 'queueHint' : 'sentMsg')}</p>
+            <p className={s.intro}>
+              {info.tool?.status === 'published'
+                ? makerText[lang].sentDraft
+                : t(adminEdit ? 'queueHint' : 'sentMsg')}
+            </p>
           </div>
         )}
         <a className={s.button + ' ' + s.primary} href={href(destination)}>
@@ -220,15 +224,16 @@ function SubmissionForm({
   const { busy, run, error, setError } = useAction()
   const [conflict, setConflict] = useState<SubmissionConflict | null>(null)
   const m = makerText[lang]
-  const [source, setSource] = useState<Lang>(tool?.lang || lang)
-  const [category, setCategory] = useState<Category | ''>(tool?.category || '')
-  const [pricing, setPricing] = useState<Price | ''>(tool?.pricing || '')
-  const [name, setName] = useState(tool?.name || '')
-  const [url, setUrl] = useState(tool?.url || '')
-  const [logo, setLogo] = useState(tool?.logo?.startsWith('https://') ? tool.logo : '')
-  const [tagline, setTagline] = useState(tool?.copy[source]?.tagline || '')
-  const [description, setDescription] = useState(tool?.copy[source]?.description || '')
-  const [tags, setTags] = useState(tool?.tags.join(', ') || '')
+  const version = tool?.draft ?? tool
+  const [source, setSource] = useState<Lang>(version?.lang || lang)
+  const [category, setCategory] = useState<Category | ''>(version?.category || '')
+  const [pricing, setPricing] = useState<Price | ''>(version?.pricing || '')
+  const [name, setName] = useState(version?.name || '')
+  const [url, setUrl] = useState(version?.url || '')
+  const [logo, setLogo] = useState(version?.logo?.startsWith('https://') ? version.logo : '')
+  const [tagline, setTagline] = useState(version?.copy[source]?.tagline || '')
+  const [description, setDescription] = useState(version?.copy[source]?.description || '')
+  const [tags, setTags] = useState(version?.tags.join(', ') || '')
   const tagList = parseTags(tags)
 
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -286,7 +291,18 @@ function SubmissionForm({
       <div className={s.split}>
         <form className={s.sheet} onSubmit={submit}>
           {tool?.status === 'published' && <Notice>{m.recheck}</Notice>}
-          {tool?.reason && <Notice>{tool.reason}</Notice>}
+          {tool?.draft && (
+            <div className={s.chips}>
+              <strong>{m.draft}</strong>
+              <span className={s.badge}>{t(tool.draft.status)}</span>
+            </div>
+          )}
+          {(tool?.draft?.reason || tool?.reason) && (
+            <Notice>
+              <strong>{t('feedback')}</strong>
+              <p>{tool?.draft?.reason || tool?.reason}</p>
+            </Notice>
+          )}
           <div className={s.formColumns}>
             <label className={s.field}>
               {t('name')}
@@ -498,7 +514,7 @@ function SubmissionForm({
               <div className={s.identifier}>
                 <Logo
                   name={name}
-                  logo={tool?.logo?.startsWith('/brands/') && !logo ? tool.logo : undefined}
+                  logo={version?.logo?.startsWith('/brands/') && !logo ? version.logo : undefined}
                 />
                 <div>
                   <h3>{name || t('name')}</h3>

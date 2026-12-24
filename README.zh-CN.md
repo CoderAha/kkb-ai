@@ -28,7 +28,7 @@ npm run dev
 
 ## 内容和部署
 
-场景选型见 `/zh/collections`，最新收录见 `/zh/new`。工具条目在 `lib/catalog.ts`，教程在 `lib/guides.ts`，界面标签在 `lib/ui.ts`。教程里的工具标识须与目录条目一致。接入工作台 API 后，公开目录仍读取随代码发布的数据。需要实时目录时，可在 `lib/server/public.ts` 接入自己的公开数据源。
+在 `/zh/all` 浏览全部工具，按平台、离线能力和免费额度筛选，或到 `/zh/weekly` 查看周榜预览。场景选型见 `/zh/collections`，最新收录见 `/zh/new`。工具条目在 `lib/catalog.ts`，教程在 `lib/guides.ts`，界面标签在 `lib/ui.ts`。教程里的工具标识须与目录条目一致。接入工作台 API 后，公开目录仍读取随代码发布的数据。需要实时目录时，可在 `lib/server/public.ts` 接入自己的公开数据源。
 
 ```sh
 npm run typecheck

@@ -1,5 +1,7 @@
 'use client'
-import { PickFacts } from '@/components/PickFacts'
+import { dimensions, fields, matchesSelection, label as accessLabel } from '@/lib/access-ui'
+import { allText } from '@/lib/all-text'
+import { SpecDetails } from '@/components/PickFacts'
 import { useRef, useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -29,7 +31,8 @@ import {
 import { categories, prices, type Lang, type Tool, type Category } from '@/lib/types'
 import { tr, names, logoPath } from '@/lib/ui'
 import { matching } from '@/lib/search'
-import { filterUrl, readFilters, type Filters, type Order } from '@/lib/search-filters'
+import { searchEvent, compareEvent, outboundEvent } from '@/lib/conversion-client'
+import { filterUrl, readFilters, safeSearch, type Filters, type Order } from '@/lib/search-filters'
 import { pickText } from '@/lib/pick-text'
 import { useStore, track, tx } from './Shell'
 export const icons = {
@@ -64,7 +67,12 @@ export function Mark({ tool: p }: { tool: Tool }) {
   )
 }
 type ItemProps = { lang: Lang; tool: Tool }
-export function Visit({ lang, tool, full = false }: { full?: boolean } & ItemProps) {
+export function Visit({
+  lang,
+  tool,
+  full = false,
+  comparing = false,
+}: { full?: boolean; comparing?: boolean } & ItemProps) {
   const label = tr(lang)('Visit website', '访问官网', '公式サイト')
   return (
     <a
@@ -73,7 +81,10 @@ export function Visit({ lang, tool, full = false }: { full?: boolean } & ItemPro
       target="_blank"
       rel="noopener"
       referrerPolicy="origin"
-      onClick={() => tx(tool.slug, 'click')}
+      onClick={() => {
+        tx(tool.slug, 'click')
+        outboundEvent(comparing)
+      }}
       aria-label={label + ' · ' + tool.name}
       title={label}
     >
@@ -225,6 +236,17 @@ export function Compare({
     .map((s) => tools.find((p) => p.slug === s))
     .filter((x): x is Tool => !!x)
     .slice(0, 3)
+  const comparing = items.length >= 2
+  useEffect(() => {
+    if (!comparing) return
+    compareEvent()
+    window.addEventListener('kkb:consent', compareEvent)
+    window.addEventListener('storage', compareEvent)
+    return () => {
+      window.removeEventListener('kkb:consent', compareEvent)
+      window.removeEventListener('storage', compareEvent)
+    }
+  }, [comparing])
   const update = (v: string[]) => {
     set(v)
     setCompared(v)
@@ -246,6 +268,7 @@ export function Compare({
           </option>
           {tools
             .filter((p) => !items.includes(p))
+            .sort((a, b) => (a.alphaIndex ?? 0) - (b.alphaIndex ?? 0))
             .map((p) => (
               <option key={p.slug} value={p.slug}>
                 {p.name}
@@ -308,9 +331,9 @@ export function Compare({
               <small>{pickText[lang].best}</small>
               <h3>{uses && Object.hasOwn(uses, p.slug) ? uses[p.slug] : p.copy[lang].tagline}</h3>
             </div>
-            {uses && Object.hasOwn(uses, p.slug) && <PickFacts lang={lang} slug={p.slug} />}
+            <SpecDetails lang={lang} slug={p.slug} spec={p.selection} />
             <p>{p.copy[lang].description}</p>
-            <Visit tool={p} lang={lang} full />
+            <Visit tool={p} lang={lang} full comparing={comparing} />
           </article>
         ))}
       </div>
@@ -413,8 +436,11 @@ export default function Explorer({
   }, [])
   useEffect(() => {
     A(16)
-  }, [q, sort, cat, price])
-  const filtered = matching(tools, lang, q, cat, price, sort === 'auto')
+  }, [q, sort, cat, price, filters.os, filters.kind, filters.quota, filters.offline])
+  const qualify = (p: Tool) => matchesSelection(p.selection, filters)
+  const clearChoices = { kind: '', os: '', quota: '', offline: '' }
+  const active = fields.some((k) => filters[k])
+  const filtered = matching(tools, lang, q, cat, price, sort === 'auto').filter(qualify)
   if (sort !== 'auto') {
     filtered.sort((a, b) =>
       sort === 'top'
@@ -422,19 +448,24 @@ export default function Explorer({
         : sort === 'new'
           ? (b.publishedAt || b.createdAt || '').localeCompare(a.publishedAt || a.createdAt || '')
           : sort === 'az'
-            ? a.name.localeCompare(b.name, lang)
+            ? (a.alphaIndex ?? 0) - (b.alphaIndex ?? 0)
             : Number(!!b.featured) - Number(!!a.featured),
     )
   }
   function find(value: string, reset = false) {
-    update(reset ? { q: value, cat: category || '', price: '' } : { q: value })
+    update(reset ? { ...clearChoices, q: value, cat: category || '', price: '' } : { q: value })
     if (value.trim()) {
-      track('search', {
-        result_count:
+      if (safeSearch(value)) {
+        const categoryFilter = reset ? category || '' : cat
+        const pricingFilter = reset ? '' : price
+        const resultCount =
           value === q && !reset
             ? filtered.length
-            : matching(tools, lang, value, reset ? category || '' : cat, reset ? '' : price).length,
-      })
+            : matching(tools, lang, value, categoryFilter, pricingFilter).filter((p) => reset || qualify(p))
+                .length
+        track('search', { result_count: resultCount })
+        searchEvent(value, lang, categoryFilter, pricingFilter, resultCount === 0)
+      }
       top.current?.scrollIntoView({ behavior: 'smooth' })
     }
   }
@@ -534,7 +565,7 @@ export default function Explorer({
       ) : (
         <div className="smallSearch">{form}</div>
       )}
-      {home && !q && !cat && !price && shortcuts}
+      {home && !q && !cat && !price && !active && shortcuts}
       <div className="scope" ref={top}>
         {!category && (
           <div className="chips">
@@ -559,7 +590,7 @@ export default function Explorer({
         )}
         <div className="gridhead">
           <h2 aria-live="polite">
-            {q
+            {q || active || price
               ? t('Results', '搜索结果', '検索結果')
               : cat
                 ? n.cat[cat as Category]
@@ -638,6 +669,32 @@ export default function Explorer({
             </div>
           </div>
         </div>
+        <div className="spec-filters">
+          {fields.map((key) => (
+            <label key={key} data-active={!!filters[key]}>
+              <select
+                name={key}
+                aria-label={accessLabel(lang, key)}
+                value={filters[key] || ''}
+                onChange={(e) => update({ [key]: e.target.value })}
+              >
+                <option value="">{accessLabel(lang, key)}</option>
+                {dimensions[key].map((v) => (
+                  <option key={v} value={v}>
+                    {accessLabel(lang, v)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden size={15} />
+            </label>
+          ))}
+          {active && (
+            <button type="button" onClick={() => update({ ...clearChoices, cat: category || '', price: '' })}>
+              <X size={15} />
+              {t('Clear filters', '清除筛选', '絞り込みを解除')}
+            </button>
+          )}
+        </div>
         <div className={list ? 'grid list' : 'grid'}>
           {filtered.slice(0, max).map((p, i) => (
             <Card lang={lang} tool={p} key={p.slug} rank={rank ? i + 1 : undefined} />
@@ -663,6 +720,11 @@ export default function Explorer({
             <ChevronDown size={16} />
           </button>
         ) : null}
+        {home && (
+          <Link className="all-products" href={'/' + lang + '/all'} prefetch={false}>
+            {allText[lang].title} <ArrowRight size={15} />
+          </Link>
+        )}
         {home && (
           <div className="endcall">
             <h2>{t('Built a product?', '你也有产品要分享？', '製品を紹介しませんか？')}</h2>

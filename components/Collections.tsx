@@ -77,6 +77,9 @@ export function MiniMarks({ items }: { items: Tool[] }) {
   )
 }
 
+import { CalendarDays } from 'lucide-react'
+import { weeklyText } from '@/lib/weekly-text'
+
 export function DiscoverBar({ lang, tools }: { lang: Lang; tools: Tool[] }) {
   const latest = recent(tools),
     t = pickText[lang],
@@ -89,6 +92,10 @@ export function DiscoverBar({ lang, tools }: { lang: Lang; tools: Tool[] }) {
         <b>{t.new}</b>
         <MiniMarks items={latest.slice(0, 3)} />
         <ArrowRight size={15} />
+      </Link>
+      <Link href={home + '/weekly'} prefetch={false}>
+        <CalendarDays size={18} />
+        <b>{weeklyText[lang].nav}</b>
       </Link>
       <div className="task-shortlinks">
         {groups.slice(0, 3).map(({ key }) => (

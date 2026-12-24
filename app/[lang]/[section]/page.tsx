@@ -1,3 +1,5 @@
+import { clientTools } from '@/lib/specs'
+import { weeklyText } from '@/lib/weekly-text'
 import { initialFilters, isFiltered } from '@/lib/results'
 import { CollectionList } from '@/components/Collections'
 import { selections } from '@/lib/topics'
@@ -138,13 +140,31 @@ export default async function Page({ params, searchParams }: Props) {
         <p>{desc(l, s)}</p>
       </div>
       {s === 'categories' ? (
-        <CategoryList lang={l} tools={rows} />
+        <CategoryList lang={l} tools={clientTools(rows, l)} />
       ) : s === 'rankings' ? (
-        <Explorer tools={rows} lang={l} initial={initialFilters(query, undefined, true)} rank />
+        <>
+          <div className="weekly-short">
+            <Link className="minor" href={'/' + l + '/weekly#fresh'}>
+              {weeklyText[l].fresh}
+            </Link>
+            <Link className="minor" href={'/' + l + '/weekly#popular'}>
+              {weeklyText[l].hot}
+            </Link>
+            <Link className="minor" href={'/' + l + '/weekly#subscribe'}>
+              {weeklyText[l].subscribe}
+            </Link>
+          </div>
+          <Explorer
+            tools={clientTools(rows, l)}
+            lang={l}
+            initial={initialFilters(query, undefined, true)}
+            rank
+          />
+        </>
       ) : s === 'compare' ? (
         <Compare
           lang={l}
-          tools={rows}
+          tools={clientTools(rows, l)}
           key={selected.join(',')}
           ids={selected}
           uses={uses}

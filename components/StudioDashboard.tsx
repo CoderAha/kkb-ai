@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import {
+  ChartNoAxesColumnIncreasing,
   Bookmark,
   BookmarkMinus,
   ChartNoAxesCombined,
@@ -45,11 +46,23 @@ import {
 } from './StudioCommon'
 import { LoginGate } from './StudioSubmission'
 import { StudioRow } from './StudioRow'
+import { StudioConversions } from './StudioConversions'
+import { conversionText } from '@/lib/conversion-text'
 import { ChannelReport, SignupSource, useSignupFilters } from './StudioChannels'
 import { errorKey, type Key } from './StudioText'
 import s from './Studio.module.css'
 
-type Tab = 'dashboard' | 'audit' | 'all' | 'stats' | 'channels' | 'users' | 'activity' | 'saved' | 'settings'
+type Tab =
+  | 'dashboard'
+  | 'audit'
+  | 'all'
+  | 'stats'
+  | 'conversions'
+  | 'channels'
+  | 'users'
+  | 'activity'
+  | 'saved'
+  | 'settings'
 const memberMenu: Array<[Tab, LucideIcon]> = [
   ['dashboard', LayoutGrid],
   ['stats', ChartNoAxesCombined],
@@ -61,11 +74,13 @@ const adminMenu: Array<[Tab, LucideIcon]> = [
   ['all', LayoutGrid],
   ['stats', ChartNoAxesCombined],
   ['channels', Network],
+  ['conversions', ChartNoAxesColumnIncreasing],
   ['users', Users],
   ['activity', History],
 ]
 export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string }) {
-  const { t, href } = useStudio()
+  const { t, href, lang } = useStudio()
+  const title = (key: Tab) => (key === 'conversions' ? conversionText(lang)('nav') : t(key))
   const menu = admin ? adminMenu : memberMenu
   const current = menu.find((x) => x[0] === tab)?.[0] || menu[0][0]
   const [data, setData] = useState<Data | null>(null)
@@ -133,7 +148,7 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
       <Load />
     )
   const { user, tools } = data
-  const pending = tools.filter((tool) => tool.status === 'pending')
+  const pending = tools.filter((tool) => tool.status === 'pending' || tool.draft?.status === 'pending')
   const canAdmin = user.role === 'admin'
   return (
     <div className={s.workspace}>
@@ -156,7 +171,7 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
           {menu.map(([key, Icon]) => (
             <a key={key} href={base + '?tab=' + key} aria-current={current === key ? 'page' : undefined}>
               <Icon size={17} />
-              {t(key)}
+              {title(key)}
               {key === 'audit' && pending.length > 0 && (
                 <span className={s.badge} data-tone="wait">
                   {pending.length}
@@ -175,7 +190,7 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
       <div className={s.content}>
         <div className={s.between}>
           <div>
-            <h1>{t(current)}</h1>
+            <h1>{title(current)}</h1>
             {(current === 'audit' || current === 'dashboard') && (
               <p className={s.intro}>{t(admin ? 'queueHint' : 'aboutDashboard')}</p>
             )}
@@ -205,6 +220,7 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
         {current === 'settings' && <Account data={data} />}
         {current === 'stats' && <Analytics data={data} />}
         {admin && canAdmin && current === 'activity' && <ActivityLog data={data} />}
+        {admin && canAdmin && current === 'conversions' && <StudioConversions snapshot={data} />}
         {admin && canAdmin && current === 'channels' && <ChannelReport rows={data.channels || []} />}
         {admin && canAdmin && current === 'users' && (
           <UserList users={data.users || []} afterUpdate={afterUpdate} />
@@ -524,9 +540,20 @@ function ToolList({
   const [limit, setLimit] = useState(12)
   const results = tools.filter(
     (tool) =>
-      (!category || tool.category === category) &&
-      (!status || tool.status === status || (status === 'failed' && tool.translation === 'failed')) &&
-      [tool.name, tool.url, tool.owner, ...tool.tags]
+      (!category || tool.category === category || tool.draft?.category === category) &&
+      (!status ||
+        tool.status === status ||
+        tool.draft?.status === status ||
+        (status === 'failed' && (tool.translation === 'failed' || tool.draft?.translation === 'failed'))) &&
+      [
+        tool.name,
+        tool.url,
+        tool.owner,
+        ...tool.tags,
+        tool.draft?.name,
+        tool.draft?.url,
+        ...(tool.draft?.tags || []),
+      ]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),

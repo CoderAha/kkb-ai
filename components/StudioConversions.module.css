@@ -1,0 +1,109 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.range {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 17px 20px;
+}
+.rate > span {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.rate strong {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.track {
+  height: 5px;
+  background: var(--soft);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.track > div {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 6px;
+}
+.scroller {
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+.scroller:focus-visible {
+  outline: 3px solid #e1ae14;
+  outline-offset: 2px;
+}
+.scroller table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.scroller th,
+.scroller td {
+  padding: 12px;
+  min-width: 77px;
+  vertical-align: middle;
+  text-align: end;
+}
+.scroller th {
+  font-weight: 550;
+}
+.scroller thead th {
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.scroller tbody tr {
+  border-top: 1px solid var(--line);
+}
+.scroller tbody tr:hover {
+  background: var(--soft);
+}
+.scroller th:first-child {
+  text-align: start;
+  min-width: 120px;
+}
+.scroller time {
+  white-space: nowrap;
+}
+.scroller small {
+  display: block;
+  margin-top: 4px;
+}
+@media (max-width: 560px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rate {
+    padding: 14px 16px;
+    gap: 8px;
+  }
+  .rate strong {
+    font-size: 25px;
+  }
+  .scroller th,
+  .scroller td {
+    padding: 10px;
+  }
+}

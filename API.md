@@ -25,9 +25,12 @@ Use the [shared tool and user types](lib/types.ts) and [Studio data shapes](comp
 | POST `favorite` | `slug` | `{ favorites: string[] }` after toggling |
 | POST `event` | `slug, type` where type is `view` or `click` | `{ ok: true }` |
 | POST `submit` | `name, url, logo?, category, pricing, tags, lang, tagline, description, slug?, revision?` | Successful JSON |
-| POST `review` | `slug, revision, action, reason?` | Successful JSON |
+| POST `submit` | `slug, revision, withdraw: true` | Withdraw a proposed edit |
+| GET `conversions?days=7` | Admin only | Daily totals and search segments |
+| POST `review` | `slug, revision, action, reason?, draft?` | Successful JSON |
 | POST `moderate` | `userId, blocked` | Successful JSON |
 
+- Keep approved content public during review. Return pending or rejected edits in `tool.draft` only to the owner and admins. Pass `draft: true` on review. The standalone weekly page is read-only and the demo sends no analytics.
 - Sign-up requires a five-character, case-insensitive image challenge. Issue it from the same origin, mark the response non-cacheable, and validate it once on the server before account creation or email delivery. Return `CAPTCHA_INVALID` on failure. The demo never issues a challenge.
 - 注册使用五位图形验证码，忽略字母大小写。请由同源后端提供不可缓存的图片，在创建账号和发信前一次性校验。失效或错误返回 `CAPTCHA_INVALID`。独立演示不发起验证请求。
 - `lang` accepts `en`, `zh`, `zh-tw`, `ko`, `ja`, `fr`, `de`, `ru`, `es` or `pt`. Use `slug` and `revision` when editing. Unchanged published entries may return `unchanged: true`. For URL conflicts, return a slug only for `DUPLICATE_OWN` and `ALREADY_LISTED`. A private duplicate uses `DUPLICATE_URL` with no slug. Review actions are `approve`, `retry`, `reject`, `feature`, `unfeature`, `hide` and `delete`. Rejection requires a reason.

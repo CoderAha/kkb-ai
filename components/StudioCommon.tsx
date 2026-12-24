@@ -6,7 +6,16 @@ import s from './Studio.module.css'
 
 export type Section = 'login' | 'register' | 'dashboard' | 'submit' | 'admin' | 'reset' | 'verify'
 export type Daily = { date: string; views: number; clicks: number }
+export type Proposal = Omit<Tool, 'copy'> & {
+  copy: Partial<Tool['copy']>
+  lang: Lang
+  status: 'pending' | 'rejected'
+  reason: string
+  translation: 'pending' | 'running' | 'failed'
+  updatedAt: string
+}
 export type Submission = Tool & {
+  draft?: Proposal
   revision: number
   status: 'pending' | 'published' | 'rejected' | 'hidden'
   lang: Lang
@@ -89,6 +98,14 @@ export async function api<T = { ok: boolean }>(
       throw new SubmissionConflict(code, result.slug)
   }
   if (!response.ok) throw errorKey(result?.code)
+  if (path === 'admin' && Array.isArray(result?.daily) && Array.isArray(result?.tools)) {
+    const data = result as Data
+    for (const tool of data.tools) {
+      if (tool.daily.length === data.daily.length) continue
+      const byDay = new Map(tool.daily.map((day) => [day.date, day]))
+      tool.daily = data.daily.map(({ date }) => byDay.get(date) || { date, views: 0, clicks: 0 })
+    }
+  }
   return result
 }
 export function useAction() {

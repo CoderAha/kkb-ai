@@ -18,6 +18,8 @@ import {
 } from 'lucide-react'
 import { langs, type Lang, type User } from '@/lib/types'
 
+import { weeklyText } from '@/lib/weekly-text'
+import { allText } from '@/lib/all-text'
 import { returnPath } from '@/lib/search-filters'
 import { pickText } from '@/lib/pick-text'
 import { langFlag, langLabel, names, tr, repo } from '@/lib/ui'
@@ -45,6 +47,7 @@ export function track(_name: string, _extras: Record<string, unknown> = {}) {}
 export function tx(slug: string, type: 'view' | 'click') {
   if (process.env.NEXT_PUBLIC_KKB_HAS_API !== '1') return
   fetch('/api/event', {
+    referrerPolicy: 'no-referrer',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ slug, type }),
@@ -324,6 +327,12 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
                 {n[s]}
               </Link>
             ))}
+            <Link href={home + '/all'} prefetch={false}>
+              {allText[lang].title}
+            </Link>
+            <Link href={home + '/weekly#subscribe'} prefetch={false}>
+              {weeklyText[lang].nav} · {weeklyText[lang].subscribe}
+            </Link>
             <a href="https://kkb.ai" rel="noopener noreferrer" target="_blank">
               KKB.ai ↗
             </a>

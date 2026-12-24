@@ -15,6 +15,8 @@ export const prices = ['free', 'freemium', 'paid', 'open-source'] as const
 export type Price = (typeof prices)[number]
 export type Copy = { tagline: string; description: string }
 export type Tool = {
+  alphaIndex?: number
+  selection?: import('./access-ui').Spec
   slug: string
   name: string
   url: string

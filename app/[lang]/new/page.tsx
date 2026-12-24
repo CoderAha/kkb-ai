@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { weeklyText } from '@/lib/weekly-text'
 import { Rss } from 'lucide-react'
 import { locale, meta, tools, Schema, itemlist, contentDate } from '@/lib/seo'
 import { names } from '@/lib/ui'
@@ -38,6 +39,9 @@ export default async function NewTools({ params }: Props) {
           <h1>{t.new}</h1>
           <p>{t.recentSummary}</p>
         </div>
+        <Link className="minor" href={'/' + l + '/weekly#fresh'}>
+          {weeklyText[l].nav}
+        </Link>
         <a href={'/feed.xml?lang=' + l} className="minor">
           <Rss size={16} />
           RSS

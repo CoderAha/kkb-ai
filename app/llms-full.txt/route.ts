@@ -1,5 +1,6 @@
+import { allText } from '../../lib/all-text'
+import { weeklyText } from '../../lib/weekly-text'
 import { selections } from '../../lib/topics'
-import { pickText } from '../../lib/pick-text'
 import { pickCopy } from '../../lib/pick-copy'
 import { directory, guideURL, language, localURL, machineHeaders, md, toolURL } from '../../lib/discovery'
 import { categories, langs } from '../../lib/types'
@@ -20,6 +21,9 @@ export async function GET(req: Request) {
       '## [' + langLabel[lang] + '](' + localURL(lang) + ')',
       '',
       labels.summary,
+      '',
+      '- [' + allText[lang].title + '](' + localURL(lang, '/all') + ')',
+      '- [' + weeklyText[lang].title + '](' + localURL(lang, '/weekly') + ')',
       '',
       t(
         'Quoted passages describe a product. Confirm prices and limits with the publisher.',

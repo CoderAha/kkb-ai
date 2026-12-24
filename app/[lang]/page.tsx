@@ -1,3 +1,4 @@
+import { clientTools } from '@/lib/specs'
 import { initialFilters, isFiltered } from '@/lib/results'
 import { DiscoverBar } from '@/components/Collections'
 import { names, tr } from '@/lib/ui'
@@ -43,7 +44,7 @@ export default async function Page({ params, searchParams }: Props) {
         }}
       />
       <Explorer
-        tools={all}
+        tools={clientTools(all, lang)}
         lang={lang}
         initial={initial}
         shortcuts={<DiscoverBar lang={lang} tools={all} />}

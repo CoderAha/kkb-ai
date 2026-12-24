@@ -309,3 +309,45 @@ function rankRelated(pool: Tool[], source: Tool, allowCategoryFallback: boolean)
   const matches = allowCategoryFallback && !close.length ? ranked : close
   return matches.slice(0, 4).map((x) => x.tool)
 }
+
+// Reuse the directory's language-aware patterns. Coarse, bounded categories are
+// all that may cross the analytics boundary, including when nothing matched.
+const taskCategory: Partial<Record<string, import('./types').Category>> = {
+  transcription: 'audio',
+  subtitles: 'video',
+  'text to image': 'image',
+  'video editing': 'video',
+  'video generation': 'video',
+  'coding agent': 'code',
+  'website builder': 'code',
+  'meeting notes': 'productivity',
+  slides: 'productivity',
+  academic: 'research',
+  voiceover: 'audio',
+  wireframes: 'design',
+  chat: 'writing',
+  'web search': 'research',
+  podcast: 'audio',
+  composing: 'audio',
+  proofreading: 'writing',
+  'screen recording': 'video',
+  'photo editing': 'image',
+  'audio editing': 'audio',
+  'video compression': 'video',
+  vector: 'design',
+  whiteboard: 'design',
+}
+export function searchPurpose(input: string): import('./conversions').Purpose {
+  const query = normalize(input.slice(0, 96))
+  if (alternative.test(query)) return 'alternatives'
+  let intent: import('./types').Category | undefined
+  let length = 0
+  for (const [pattern, , tags] of tasks) {
+    const score = pattern.exec(query)?.[0].length || 0
+    if (score > length && Object.hasOwn(taskCategory, tags[0])) {
+      length = score
+      intent = taskCategory[tags[0]]
+    }
+  }
+  return intent || (open.test(query) ? 'open-source' : free.test(query) ? 'free' : 'other')
+}

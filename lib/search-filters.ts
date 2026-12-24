@@ -1,9 +1,10 @@
 import { categories, prices, type Category, type Lang } from './types'
+import { fields, validChoice, type Choices } from './access-ui'
 import { tag } from './channel-labels'
 
 const orders = ['auto', 'picks', 'top', 'new', 'az'] as const
 export type Order = (typeof orders)[number]
-export type Filters = {
+export type Filters = Choices & {
   q: string
   cat: string
   price: string
@@ -34,6 +35,7 @@ export function readFilters(url: URL, category?: Category, rank = false): Filter
   }
   return {
     q: safeSearch(get('q')),
+    ...Object.fromEntries(fields.flatMap((key) => (validChoice(key, get(key)) ? [[key, get(key)]] : []))),
     cat: category || categories.find((k) => k === get('cat')) || '',
     price: prices.find((k) => k === get('price')) || '',
     sort: rank ? 'top' : orders.find((k) => k === get('sort')) || 'auto',
@@ -51,10 +53,14 @@ export function filterUrl(url: URL, filters: Filters, category?: Category, rank 
   put('q', safeSearch(filters.q))
   put('cat', category ? '' : filters.cat)
   put('price', filters.price)
+  for (const key of fields) {
+    const v = filters[key] || ''
+    put(key, validChoice(key, v) ? v : '')
+  }
   put('sort', rank || filters.sort === 'auto' ? '' : filters.sort)
   put('view', filters.list === rank ? '' : filters.list ? 'list' : 'grid')
   for (const key of [...params.keys()]) {
-    if (['q', 'cat', 'price', 'sort', 'view'].includes(key)) continue
+    if (['q', 'cat', 'price', 'sort', 'view', ...fields].includes(key)) continue
     if (!isCampaign(params, key)) params.delete(key)
   }
   if (next.hash && !['#top', '#main'].includes(next.hash)) next.hash = ''
@@ -83,7 +89,9 @@ export function returnPath(path: string | null, lang: Lang, destination: Lang = 
     const v = params.get(key) || ''
     if (
       params.getAll(key).length === 1 &&
-      ((key === 'q' && !!v && safeSearch(v) === v) ||
+      (validChoice(key, v) ||
+        (key === 'week' && v === 'previous') ||
+        (key === 'q' && !!v && safeSearch(v) === v) ||
         (['cat', 'price', 'sort', 'view', 'tab', 'edit', 'admin'].includes(key) &&
           /^[a-z0-9-]{1,90}$/.test(v)) ||
         (key === 'tools' && /^[a-z0-9-]{1,90}(,[a-z0-9-]{1,90}){0,2}$/.test(v)))
