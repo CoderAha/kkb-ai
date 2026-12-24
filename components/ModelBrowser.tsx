@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useLayoutEffect } from 'react'
 import {
   AudioLines,
   ImageIcon,
@@ -157,8 +157,23 @@ export default function ModelBrowser({ lang, kind, rows, counts, t, title, initi
   )
   const filtered = !!(f.q || f.access || f.task)
   const home = '/' + lang + '/models'
-  useEffect(() => {
-    const restore = () => set(parse(Object.fromEntries(new URLSearchParams(location.search)), kind))
+  useLayoutEffect(() => {
+    // Back may remount a cached server tree after popstate has already fired.
+    // Native history updates can leave the server's original search params stale.
+    const restore = () => {
+      const params = new URLSearchParams(location.search)
+      const current = parse(
+        Object.fromEntries(
+          [...params.keys()].map((key) => [
+            key,
+            params.getAll(key).length === 1 ? params.get(key)! : undefined,
+          ]),
+        ),
+        kind,
+      )
+      set((previous) => (queryString(previous) === queryString(current) ? previous : current))
+    }
+    restore()
     const focus = (e: KeyboardEvent) => {
       if (
         e.key === '/' &&

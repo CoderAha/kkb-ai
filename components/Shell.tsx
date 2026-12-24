@@ -105,7 +105,8 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
       if (e.key === 'Escape') B('')
     }
     const close = (e: MouseEvent) => {
-      if (!(e.target as Element).closest('.head')) B('')
+      // Opening the menu replaces the clicked SVG before this document listener runs.
+      if (!e.composedPath().some((node) => node instanceof Element && node.classList.contains('head'))) B('')
     }
     document.addEventListener('keydown', quit)
     document.addEventListener('click', close)
@@ -307,7 +308,12 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
               <Plus size={18} strokeWidth={2.4} />
               {n.submit}
             </Link>
-            <button className="icon mobile" aria-label="Menu" onClick={() => expand('nav')}>
+            <button
+              className="icon mobile"
+              aria-label="Menu"
+              aria-expanded={menu === 'nav'}
+              onClick={() => expand('nav')}
+            >
               {menu === 'nav' ? <X /> : <Menu />}
             </button>
             {menu === 'nav' && (
