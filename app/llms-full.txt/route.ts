@@ -1,3 +1,6 @@
+import { selections } from '../../lib/topics'
+import { pickText } from '../../lib/pick-text'
+import { pickCopy } from '../../lib/pick-copy'
 import { directory, guideURL, language, localURL, machineHeaders, md, toolURL } from '../../lib/discovery'
 import { categories, langs } from '../../lib/types'
 import { guides } from '../../lib/guides'
@@ -25,6 +28,22 @@ export async function GET(req: Request) {
       ),
       '',
     )
+    for (const { key, entries } of selections(tools)) {
+      const c = pickCopy[lang][key]
+      lines.push(
+        '### [' + md(c.title) + '](' + localURL(lang, '/collections/' + key) + ')',
+        '',
+        md(c.summary),
+        '',
+        ...entries.map(
+          ({ tool, position }) =>
+            '- [' + md(tool.name) + '](' + toolURL(lang, tool.slug) + ') · ' + md(c.uses[position]),
+        ),
+        '',
+        md(c.check),
+        '',
+      )
+    }
     for (const category of categories) {
       const entries = tools.filter((tool) => tool.category === category)
       if (!entries.length) continue

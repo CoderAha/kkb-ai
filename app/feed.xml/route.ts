@@ -20,7 +20,9 @@ export async function GET(req: Request) {
       // Feed readers may parse item descriptions as HTML after decoding the XML.
       '<description>' + xml(xml(text.description)) + '</description>',
       '<category>' + xml(labels.cat[tool.category]) + '</category>',
-      tool.publishedAt ? '<pubDate>' + new Date(tool.publishedAt).toUTCString() + '</pubDate>' : '',
+      tool.publishedAt?.includes('T')
+        ? '<pubDate>' + new Date(tool.publishedAt).toUTCString() + '</pubDate>'
+        : '',
       '</item>',
     ]
       .filter(Boolean)

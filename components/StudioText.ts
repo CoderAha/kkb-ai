@@ -1,3 +1,4 @@
+import { makerText } from '@/lib/maker-text'
 import { tr } from '@/lib/ui'
 import type { Lang } from '@/lib/types'
 
@@ -280,11 +281,6 @@ const text = {
     '最多添加 10 个标签，每个不超过 40 个字符。',
     'タグは 40 文字以内で 10 個まで入力できます。',
   ],
-  recheck: [
-    'Saving changes will take the listing offline until it is approved again.',
-    '保存后作品将暂时下架，通过复审后重新发布。',
-    '変更を保存すると、再審査で承認されるまで非公開になります。',
-  ],
   noAction: ['No activity yet', '暂无数据', 'まだデータがありません'],
   preview: ['Listing preview', '展示预览', 'プレビュー'],
   rules: ['Before you submit', '投稿须知', '投稿前に'],
@@ -318,18 +314,12 @@ const text = {
   views: ['Page views', '详情浏览', 'ページ表示'],
   clicks: ['Website clicks', '官网点击', 'サイト訪問'],
   saves: ['Saves', '收藏数', '保存数'],
-  ctr: ['Click rate', '点击率', 'クリック率'],
   history: ['Daily traffic', '每日数据', '日別の推移'],
   days: ['Last 30 days · UTC', '近 30 天 · UTC', '過去 30 日 · UTC'],
   lifetime: ['All time', '累计数据', '累計'],
   day: ['Date', '日期', '日付'],
   byTool: ['By tool', '按作品查看', 'ツール別'],
   viewAll: ['All tools', '所有作品', 'すべてのツール'],
-  aboutRate: [
-    'Website clicks divided by listing views. Repeat clicks can raise this above 100%.',
-    '官网点击次数除以详情浏览次数。重复点击可能使比率超过 100%。',
-    'サイト訪問数をページ表示数で割った値です。複数回クリックすると 100% を超える場合があります。',
-  ],
   allCategories: ['All categories', '所有分类', 'すべてのカテゴリー'],
   allStatuses: ['All statuses', '所有状态', 'すべての状態'],
   search: ['Search tools', '搜索作品', 'ツールを検索'],
@@ -443,11 +433,6 @@ const text = {
     'このリンクは無効か期限切れです。新しいリンクを取得してください。',
   ],
   NOT_FOUND: ['We could not find this item.', '未找到对应的记录。', '該当する項目がありません。'],
-  CONFLICT: [
-    'The URL is already listed or this item has changed. Refresh before trying again.',
-    '该网址已存在或记录已更新，请刷新后重试。',
-    '登録済みの URL か、内容が変更されています。更新してから再試行してください。',
-  ],
   RATE_LIMITED: [
     'Too many attempts. Please wait before trying again.',
     '操作过于频繁，请稍后重试。',
@@ -479,12 +464,13 @@ const text = {
     '投稿内容が大きすぎます。短くしてください。',
   ],
 } satisfies Record<string, [string, string, string]>
-export type Key = keyof typeof text
+export type Key = keyof typeof text | 'CONFLICT'
 export function translate(lang: Lang) {
   const t = tr(lang)
-  return (key: Key) => t(...text[key])
+  return (key: Key) => (key === 'CONFLICT' ? makerText[lang].CONFLICT : t(...text[key]))
 }
 export function errorKey(code: unknown): Key {
+  if (code === 'CONFLICT') return code
   return typeof code === 'string' && /^[A-Z_]+$/.test(code) && Object.hasOwn(text, code)
     ? (code as Key)
     : 'NETWORK'

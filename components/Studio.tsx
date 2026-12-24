@@ -1,5 +1,7 @@
 'use client'
 
+import { returnPath } from '@/lib/search-filters'
+
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, CircleCheck, LockKeyhole, LogIn, MailCheck, ShieldCheck, UserPlus } from 'lucide-react'
 import type { Lang, User } from '@/lib/types'
@@ -38,17 +40,7 @@ function readRoute(lang: Lang, section: Section): Route {
   const params = new URLSearchParams(current.hash.slice(1))
   const verify = params.get('verify') || (section === 'verify' ? query.get('token') : '')
   const reset = params.get('reset') || (section === 'reset' ? query.get('token') : '')
-  let next = ''
-  const path = query.get('next')
-  if (path && path.startsWith('/' + lang + '/')) {
-    const target = new URL(path, current.origin)
-    if (
-      target.origin === current.origin &&
-      !/^\/[^/]+\/(?:login|register|reset|verify)(?:\/|$)/.test(target.pathname)
-    ) {
-      next = target.pathname + target.search
-    }
-  }
+  const next = returnPath(query.get('next'), lang)
   return {
     section: verify ? 'verify' : reset ? 'reset' : section,
     token: verify || reset || '',

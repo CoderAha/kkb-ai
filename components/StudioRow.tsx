@@ -1,15 +1,19 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   Check,
   ChevronDown,
   ChevronUp,
+  CodeXml,
   ExternalLink,
+  Link2,
   EyeOff,
   Languages,
   Pencil,
   Star,
   Trash2,
 } from 'lucide-react'
+import { makerText } from '@/lib/maker-text'
+import { site } from '@/lib/ui'
 import { langs, type Lang } from '@/lib/types'
 import {
   api,
@@ -154,6 +158,7 @@ export function StudioRow({
           {t('updatedAt')} · {dateStr(tool.updatedAt, lang)}
         </time>
       </div>
+      {active && !admin && <ListingLinks slug={tool.slug} />}
       {open && (
         <div className={s.detail}>
           <div className={s.between}>
@@ -291,5 +296,82 @@ export function StudioRow({
         </div>
       )}
     </article>
+  )
+}
+
+function ListingLinks({ slug }: { slug: string }) {
+  const { lang, href } = useStudio()
+  const m = makerText[lang]
+  const [copied, setCopied] = useState<'link' | 'badge' | null>(null)
+  const [manual, setManual] = useState('')
+  const link = site + href('tools/' + encodeURIComponent(slug))
+  const badge =
+    '<a href="' +
+    link +
+    '" target="_blank" rel="noopener nofollow"><img src="' +
+    site +
+    '/listed.svg" width="150" height="44" alt="Listed on KKB.ai"></a>'
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(null), 2500)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+  async function copy(kind: 'link' | 'badge') {
+    const value = kind === 'link' ? link : badge
+    setManual('')
+    setCopied(null)
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(kind)
+    } catch {
+      setManual(value)
+    }
+  }
+  return (
+    <div className={s.detail}>
+      <div className={s.between}>
+        <img src="/listed.svg" width="150" height="44" alt="Listed on KKB.ai" loading="lazy" />
+        <div className={s.actions}>
+          <button type="button" className={s.button} aria-live="polite" onClick={() => void copy('link')}>
+            {copied === 'link' ? (
+              <>
+                <Check size={15} />
+                {m.copied}
+              </>
+            ) : (
+              <>
+                <Link2 size={15} />
+                {m.copyLink}
+              </>
+            )}
+          </button>
+          <button type="button" className={s.button} aria-live="polite" onClick={() => void copy('badge')}>
+            {copied === 'badge' ? (
+              <>
+                <Check size={15} />
+                {m.copied}
+              </>
+            ) : (
+              <>
+                <CodeXml size={15} />
+                {m.copyBadge}
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      <small>{m.optional}</small>
+      {manual && (
+        <label className={s.field}>
+          <span role="status">{m.manual}</span>
+          <textarea
+            className={s.input}
+            readOnly
+            value={manual}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
+      )}
+    </div>
   )
 }

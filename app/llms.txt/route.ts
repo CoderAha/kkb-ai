@@ -1,3 +1,6 @@
+import { selections } from '../../lib/topics'
+import { pickText } from '../../lib/pick-text'
+import { pickCopy } from '../../lib/pick-copy'
 import { directory, guideURL, language, localURL, machineHeaders, md } from '../../lib/discovery'
 import { categories, langs } from '../../lib/types'
 import { guides } from '../../lib/guides'
@@ -26,6 +29,14 @@ export async function GET(req: Request) {
     ...langs.map((code) => '- [' + langLabel[code] + '](' + localURL(code) + ')'),
     '- [' + labels.rankings + '](' + localURL(lang, '/rankings') + ')',
     '- [' + labels.about + '](' + localURL(lang, '/about') + ')',
+    '',
+    '## ' + pickText[lang].collections,
+    '',
+    '- [' + pickText[lang].new + '](' + localURL(lang, '/new') + ')',
+    '- [' + pickText[lang].pick + '](' + localURL(lang, '/collections') + ')',
+    ...selections(tools).map(
+      ({ key }) => '- [' + md(pickCopy[lang][key].title) + '](' + localURL(lang, '/collections/' + key) + ')',
+    ),
     '',
     '## ' + labels.categories,
     '',

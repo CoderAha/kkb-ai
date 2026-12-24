@@ -1,10 +1,12 @@
+import { initialFilters, isFiltered } from '@/lib/results'
+import { DiscoverBar } from '@/components/Collections'
 import { names, tr } from '@/lib/ui'
 import { meta, locale, tools, Schema, itemlist, contentDate } from '@/lib/seo'
 import Explorer from '@/components/Explorer'
 export const dynamic = 'force-dynamic'
 type Props = {
   params: Promise<{ lang: string }>
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 export async function generateMetadata({ params, searchParams }: Props) {
   const l = locale((await params).lang)
@@ -15,7 +17,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
       '',
       tr(l)('AI Tools & Software Directory', 'AI 工具与实用产品导航', 'AI ツールとソフトウェアの比較'),
       names(l).summary,
-      !(await searchParams).q,
+      !isFiltered(await searchParams),
       false,
       contentDate(await tools()),
     ),
@@ -24,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
 export default async function Page({ params, searchParams }: Props) {
   const lang = locale((await params).lang),
     all = await tools(),
-    q = (await searchParams).q
+    initial = initialFilters(await searchParams)
   return (
     <main className="wrap homepage">
       <Schema
@@ -40,7 +42,12 @@ export default async function Page({ params, searchParams }: Props) {
           ),
         }}
       />
-      <Explorer tools={all} lang={lang} initial={typeof q === 'string' ? q.slice(0, 96) : ''} />
+      <Explorer
+        tools={all}
+        lang={lang}
+        initial={initial}
+        shortcuts={<DiscoverBar lang={lang} tools={all} />}
+      />
     </main>
   )
 }

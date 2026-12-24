@@ -21,6 +21,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { makerText } from '@/lib/maker-text'
 import { categories } from '@/lib/types'
 import {
   api,
@@ -31,7 +32,6 @@ import {
   Logo,
   Notice,
   Password,
-  ratio,
   refresh,
   shortNumber,
   SubmitButton,
@@ -388,9 +388,8 @@ function Metrics({
     ['clicks', MousePointerClick, clicks],
     ['saves', Bookmark, sum('saves')],
   ]
-  if (analytics) metrics.push(['ctr', ChartNoAxesCombined, ratio(views, clicks)])
   return (
-    <div className={s.metrics}>
+    <div className={analytics ? s.metrics + ' ' + s.traffic : s.metrics}>
       {metrics.map(([label, Icon, value]) => (
         <div className={s.metric} key={label}>
           <span>
@@ -434,7 +433,7 @@ function Analytics({ data }: { data: Data }) {
         </div>
       </div>
       <Metrics tools={tools} analytics />
-      <small>{t('aboutRate')}</small>
+      <small>{makerText[lang].counts}</small>
       <div className={s.between}>
         <div>
           <h2>{t('history')}</h2>
@@ -451,7 +450,6 @@ function Analytics({ data }: { data: Data }) {
               'Slug',
               t('views'),
               t('clicks'),
-              t('ctr'),
             ])
           }
         >
@@ -463,7 +461,7 @@ function Analytics({ data }: { data: Data }) {
       <h3>{t('dayDetail')}</h3>
       <div className={s.table} role="table" aria-label={t('history')}>
         <div role="row">
-          {(['day', 'views', 'clicks', 'ctr'] as const).map((key) => (
+          {(['day', 'views', 'clicks'] as const).map((key) => (
             <span role="columnheader" key={key}>
               {t(key)}
             </span>
@@ -479,7 +477,6 @@ function Analytics({ data }: { data: Data }) {
               </span>
             </span>
             <span role="cell">{shortNumber(day.clicks, lang)}</span>
-            <span role="cell">{ratio(day.views, day.clicks)}</span>
           </div>
         ))}
       </div>
@@ -706,14 +703,7 @@ function UserList({ users, afterUpdate }: { users: Member[]; afterUpdate: () => 
 }
 
 function downloadReport(points: Daily[], name: string, slug: string, headers: string[]) {
-  const rows = points.map(({ date, views, clicks }) => [
-    date,
-    name,
-    slug,
-    views,
-    clicks,
-    views ? ratio(views, clicks) : '',
-  ])
+  const rows = points.map(({ date, views, clicks }) => [date, name, slug, views, clicks])
   downloadCSV(slug + '-' + points[0].date + '-' + points[points.length - 1].date, headers, rows)
 }
 

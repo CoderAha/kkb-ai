@@ -1,3 +1,4 @@
+import { selections } from '../lib/topics'
 import type { MetadataRoute } from 'next'
 import { directory, localURL, variants } from '../lib/discovery'
 import { categories, langs } from '../lib/types'
@@ -8,9 +9,19 @@ export const dynamic = 'force-dynamic'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tools = await directory()
   const pages: Array<{ path: string; updatedAt?: string }> = [
-    ...['', '/categories', '/rankings', '/guides', '/about', '/terms', '/privacy', '/submit'].map((path) => ({
-      path,
-    })),
+    ...[
+      '',
+      '/collections',
+      '/new',
+      '/categories',
+      '/rankings',
+      '/guides',
+      '/about',
+      '/terms',
+      '/privacy',
+      '/submit',
+    ].map((path) => ({ path })),
+    ...selections(tools).map(({ key }) => ({ path: '/collections/' + key })),
     ...categories.map((id) => ({ path: '/categories/' + id })),
     ...guides.map((guide) => ({ path: '/guides/' + encodeURIComponent(guide.slug) })),
     ...tools.map((tool) => ({ path: '/tools/' + tool.slug, updatedAt: tool.updatedAt })),

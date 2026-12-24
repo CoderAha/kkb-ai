@@ -71,7 +71,8 @@ function publicLink(raw: string) {
 }
 function isoDate(value?: string) {
   if (!value || !Number.isFinite(Date.parse(value))) return
-  return new Date(value).toISOString()
+  // Day precision is intentional for an editorial batch without a per-tool clock time.
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : new Date(value).toISOString()
 }
 type PublishedTool = Tool & { publishedAt?: string; updatedAt?: string }
 

@@ -7,6 +7,14 @@ Product icons identify their respective publishers. A few favicons are sourced t
 | Product · 产品 | Source · 来源 |
 | --- | --- |
 | [Claude](https://claude.com/) | [Icon · 图标](https://claude.com/icon.png) |
+| [OBS Studio](https://obsproject.com/) | [Icon · 图标](https://obsproject.com/favicon-96x96.png) |
+| [Audacity](https://www.audacityteam.org/) | [Icon · 图标](https://www.audacityteam.org/apple-touch-icon.png) |
+| [Kdenlive](https://kdenlive.org/) | [Icon · 图标](https://kdenlive.org/apple-touch-icon.png) |
+| [Inkscape](https://inkscape.org/) | [Icon · 图标](https://media.inkscape.org/static/images/inkscape-favicon.png) |
+| [Excalidraw](https://excalidraw.com/) | [Icon · 图标](https://excalidraw.com/apple-touch-icon.png) |
+| [LibreOffice](https://www.libreoffice.org/) | [Icon · 图标](https://www.libreoffice.org/favicon.ico) |
+| [HandBrake](https://handbrake.fr/) | [Icon · 图标](https://handbrake.fr/favicon.ico) |
+| [GIMP](https://www.gimp.org/) | [Icon · 图标](https://www.gimp.org/images/wilber32.png) |
 | [ChatGPT](https://chatgpt.com/) | [Icon · 图标](https://chatgpt.com/cdn/assets/startup-v2/optimized/assets/favicon-48x48.7d42b2e65f.png) |
 | [Perplexity](https://www.perplexity.ai/) | [Icon · 图标](https://www.perplexity.ai/favicon.ico) |
 | [Gemini](https://gemini.google.com/) | [Icon · 图标](https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png) |

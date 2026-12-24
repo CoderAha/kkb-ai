@@ -1,3 +1,25 @@
+import { initialFilters, isFiltered } from '@/lib/results'
+import { PickFacts } from '@/components/PickFacts'
+import { selections } from '@/lib/topics'
+import { DateListed, InCollections } from '@/components/Collections'
+import { pickText } from '@/lib/pick-text'
+import { safeSearch } from '@/lib/search-filters'
+import { matching } from '@/lib/search'
+import type { Lang } from '@/lib/types'
+function alternativesQuery(name: string, l: Lang) {
+  return {
+    en: name + ' alternatives',
+    zh: name + ' 替代',
+    'zh-tw': name + ' 替代',
+    ko: name + ' 대안',
+    ja: name + ' の代わり',
+    de: name + ' Alternativen',
+    fr: 'alternatives ' + name,
+    ru: 'аналоги ' + name,
+    es: 'alternativas ' + name,
+    pt: 'alternativas ' + name,
+  }[l]
+}
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronRight, GitCompareArrows } from 'lucide-react'
@@ -8,6 +30,7 @@ import { categories } from '@/lib/types'
 import { guides } from '@/lib/guides'
 import Explorer, { Card, Mark, DetailButtons } from '@/components/Explorer'
 type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
   params: Promise<{ lang: string; section: string; slug: string }>
 }
 async function resolve(params: Props['params']) {
@@ -68,7 +91,7 @@ async function resolve(params: Props['params']) {
   }
   notFound()
 }
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const d = await resolve(params)
   return meta(
     d.l,
@@ -77,17 +100,23 @@ export async function generateMetadata({ params }: Props) {
       ? d.title + ' – ' + names(d.l).cat[d.tool.category] + ' · ' + names(d.l).price[d.tool.pricing]
       : d.title,
     d.summary,
-    true,
+    !(d.cat && isFiltered(await searchParams)),
     !!d.guide,
     d.tool ? (d.tool.updatedAt ?? editorialDate) : contentDate(d.subset ?? []),
   )
 }
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   const { tool: p, guide: g, cat, title, path, l, summary, subset } = await resolve(params),
     n = names(l),
     t = tr(l),
     base = '/' + l
+  const labels = pickText[l]
   const all = await tools()
+  const alternative =
+    p &&
+    [p.name, p.slug]
+      .map((value) => alternativesQuery(value, l))
+      .find((q) => safeSearch(q) === q && matching(all, l, q).some((item) => item.slug !== p.slug))
   const trail: [string, string][] = p
     ? [
         [n.cat[p.category], '/categories/' + p.category],
@@ -155,12 +184,21 @@ export default async function Page({ params }: Props) {
               <div>
                 <Link href={base + '/categories/' + p.category}>{n.cat[p.category]}</Link> ·{' '}
                 {n.price[p.pricing]}
+                {p.publishedAt && (
+                  <>
+                    {' '}
+                    · <DateListed date={p.publishedAt} lang={l} />
+                  </>
+                )}
               </div>
             </div>
           </div>
           <div className="abouttool">
             <h2>{p.copy[l].tagline}</h2>
             <p>{p.copy[l].description}</p>
+            {selections(all).some((g) => g.entries.some((e) => e.tool.slug === p.slug)) && (
+              <PickFacts lang={l} slug={p.slug} />
+            )}
             <div className="tags">
               {p.tags.map((k) => (
                 <span key={k}>{k}</span>
@@ -220,9 +258,15 @@ export default async function Page({ params }: Props) {
             <h1>{title}</h1>
             <p>{summary}</p>
           </div>
-          <Explorer category={cat} lang={l} tools={subset} />
+          <Explorer
+            category={cat}
+            lang={l}
+            tools={subset}
+            initial={initialFilters(await searchParams, cat)}
+          />
         </>
       ) : null}
+      {p && <InCollections tool={p} tools={all} lang={l} />}
       {related.length > 0 && (
         <>
           <div className="related relatedHead">
@@ -235,14 +279,21 @@ export default async function Page({ params }: Props) {
                   )}
             </h2>
             {p && (
-              <Link
-                prefetch={false}
-                className="minor"
-                href={base + '/compare?tools=' + [p, ...related.slice(0, 2)].map((x) => x.slug).join(',')}
-              >
-                <GitCompareArrows size={16} />
-                {t('Compare side by side', '一键对比', '並べて比較')}
-              </Link>
+              <div className="related-options">
+                {alternative && (
+                  <Link className="minor" href={base + '?q=' + encodeURIComponent(alternative)}>
+                    {labels.alternatives}
+                  </Link>
+                )}
+                <Link
+                  prefetch={false}
+                  className="minor"
+                  href={base + '/compare?tools=' + [p, ...related.slice(0, 2)].map((x) => x.slug).join(',')}
+                >
+                  <GitCompareArrows size={16} />
+                  {t('Compare side by side', '一键对比', '並べて比較')}
+                </Link>
+              </div>
             )}
           </div>
           <div className="grid">

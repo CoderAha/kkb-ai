@@ -18,6 +18,8 @@ import {
 } from 'lucide-react'
 import { langs, type Lang, type User } from '@/lib/types'
 
+import { returnPath } from '@/lib/search-filters'
+import { pickText } from '@/lib/pick-text'
 import { langFlag, langLabel, names, tr, repo } from '@/lib/ui'
 type State = {
   user: User | null
@@ -115,7 +117,7 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
   }, [path])
   const save = async (slug: string) => {
     if (!user) {
-      location.href = home + '/login?next=' + encodeURIComponent(path + location.search)
+      location.href = home + '/login?next=' + encodeURIComponent(returnPath(path + location.search, lang))
       return
     }
     if (busy.current.has(slug)) return
@@ -166,13 +168,31 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
     } catch {}
   }
   const expand = (id: string) => B(menu === id ? '' : id)
-  const nav = (['', 'categories', 'rankings', 'guides'] as const).map((key) => (
+  const shortNav: Partial<Record<Lang, [string, string]>> = {
+    en: ['Collections', 'New'],
+    'zh-tw': ['用途專題', '最新收錄'],
+    ko: ['작업별 모음', '신규'],
+    fr: ['Sélections', 'Nouveautés'],
+    de: ['Themen', 'Neu'],
+    ru: ['Подборки', 'Новинки'],
+    es: ['Colecciones', 'Novedades'],
+    pt: ['Coleções', 'Novidades'],
+  }
+  const nav = (['', 'categories', 'collections', 'new', 'rankings', 'guides'] as const).map((key) => (
     <Link
       key={key}
-      aria-current={path === home + (key ? '/' + key : '') ? 'page' : undefined}
+      aria-current={
+        path === home + (key ? '/' + key : '') || (key && path.startsWith(home + '/' + key + '/'))
+          ? 'page'
+          : undefined
+      }
       href={home + (key ? '/' + key : '')}
     >
-      {key ? n[key] : n.explore}
+      {key === 'collections' || key === 'new'
+        ? (shortNav[lang]?.[key === 'new' ? 1 : 0] ?? pickText[lang][key])
+        : key
+          ? n[key]
+          : n.explore}
     </Link>
   ))
   const account = (
@@ -246,8 +266,11 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
                         const next = new URL(location.href)
                         next.pathname = '/' + l + path.slice(home.length)
                         const dest = next.searchParams.get('next')
-                        if (dest?.startsWith(home + '/'))
-                          next.searchParams.set('next', '/' + l + dest.slice(home.length))
+                        if (dest) {
+                          const localized = returnPath(dest, lang, l)
+                          if (localized) next.searchParams.set('next', localized)
+                          else next.searchParams.delete('next')
+                        }
                         location.href = next.href
                       }}
                     >

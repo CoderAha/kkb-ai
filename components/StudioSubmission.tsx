@@ -1,5 +1,7 @@
+import { returnPath } from '@/lib/search-filters'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, Eye, Lightbulb, LogIn, Send } from 'lucide-react'
+import { makerText } from '@/lib/maker-text'
 import { tr } from '@/lib/ui'
 import { categories, langs, prices, type Category, type Lang, type Price, type User } from '@/lib/types'
 import {
@@ -9,6 +11,7 @@ import {
   Load,
   Logo,
   Notice,
+  SubmissionConflict,
   SubmitButton,
   track,
   useAction,
@@ -23,7 +26,7 @@ export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
   const { t, href, lang } = useStudio()
   const tt = tr(lang)
   const [target, setTarget] = useState(forSubmit ? href('submit') : href('dashboard'))
-  useEffect(() => setTarget(location.pathname + location.search), [])
+  useEffect(() => setTarget(returnPath(location.pathname + location.search, lang)), [lang])
   const next = '?next=' + encodeURIComponent(target)
   if (forSubmit)
     return (
@@ -117,10 +120,10 @@ export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
   )
 }
 export function StudioSubmission({ edit, adminEdit }: { edit: string; adminEdit: boolean }) {
-  const { t, href } = useStudio()
+  const { lang, t, href } = useStudio()
   const [info, setInfo] = useState<{ user: User | null; tool?: Submission } | null>(null)
   const [error, setError] = useState<Key | null>(null)
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState<'sent' | 'unchanged' | null>(null)
   useEffect(() => {
     const ctl = new AbortController()
     const load = async () => {
@@ -159,10 +162,20 @@ export function StudioSubmission({ edit, adminEdit }: { edit: string; adminEdit:
         <span className={s.heroIcon}>
           <Check />
         </span>
-        <div>
-          <h1>{t('sent')}</h1>
-          <p className={s.intro}>{t(adminEdit ? 'queueHint' : 'sentMsg')}</p>
-        </div>
+        {done === 'unchanged' && info.tool ? (
+          <div className={s.stack}>
+            <h1>{t('published')}</h1>
+            <p>{makerText[lang].unchanged}</p>
+            <a href={href('tools/' + info.tool.slug)} className={s.link}>
+              {t('view')}
+            </a>
+          </div>
+        ) : (
+          <div>
+            <h1>{t('sent')}</h1>
+            <p className={s.intro}>{t(adminEdit ? 'queueHint' : 'sentMsg')}</p>
+          </div>
+        )}
         <a className={s.button + ' ' + s.primary} href={href(destination)}>
           {t(destination)}
           <ArrowRight size={16} />
@@ -176,8 +189,8 @@ export function StudioSubmission({ edit, adminEdit }: { edit: string; adminEdit:
     <SubmissionForm
       tool={info.tool}
       back={destination}
-      onDone={() => {
-        setDone(true)
+      onDone={(unchanged) => {
+        setDone(unchanged ? 'unchanged' : 'sent')
         window.scrollTo(0, 0)
       }}
     />
@@ -201,10 +214,12 @@ function SubmissionForm({
 }: {
   tool?: Submission
   back: 'dashboard' | 'admin'
-  onDone: () => void
+  onDone: (unchanged: boolean) => void
 }) {
   const { lang, t, href } = useStudio()
   const { busy, run, error, setError } = useAction()
+  const [conflict, setConflict] = useState<SubmissionConflict | null>(null)
+  const m = makerText[lang]
   const [source, setSource] = useState<Lang>(tool?.lang || lang)
   const [category, setCategory] = useState<Category | ''>(tool?.category || '')
   const [pricing, setPricing] = useState<Price | ''>(tool?.pricing || '')
@@ -218,6 +233,7 @@ function SubmissionForm({
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    setConflict(null)
     if (tagList.length > 10 || tagList.some((tag) => tag.length > 40)) {
       setError('badTags')
       return
@@ -231,21 +247,26 @@ function SubmissionForm({
       return
     }
     void run(async () => {
-      await api('submit', {
-        slug: tool?.slug,
-        revision: tool?.revision,
-        name: name.trim(),
-        url: url.trim(),
-        logo: logo.trim() || undefined,
-        category,
-        pricing,
-        tags: tagList,
-        lang: source,
-        tagline: tagline.trim(),
-        description: description.trim(),
-      })
-      track('submit_tool')
-      onDone()
+      try {
+        const result = await api<{ slug: string; unchanged?: boolean }>('submit', {
+          slug: tool?.slug,
+          revision: tool?.revision,
+          name: name.trim(),
+          url: url.trim(),
+          logo: logo.trim() || undefined,
+          category,
+          pricing,
+          tags: tagList,
+          lang: source,
+          tagline: tagline.trim(),
+          description: description.trim(),
+        })
+        if (!tool) track('submit_tool')
+        onDone(result.unchanged === true)
+      } catch (err) {
+        if (!(err instanceof SubmissionConflict)) throw err
+        setConflict(err)
+      }
     })
   }
   return (
@@ -264,7 +285,7 @@ function SubmissionForm({
       </div>
       <div className={s.split}>
         <form className={s.sheet} onSubmit={submit}>
-          {tool?.status === 'published' && <Notice>{t('recheck')}</Notice>}
+          {tool?.status === 'published' && <Notice>{m.recheck}</Notice>}
           {tool?.reason && <Notice>{tool.reason}</Notice>}
           <div className={s.formColumns}>
             <label className={s.field}>
@@ -307,7 +328,10 @@ function SubmissionForm({
               required
               maxLength={2048}
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => {
+                setUrl(e.target.value)
+                if (conflict?.code !== 'CONFLICT') setConflict(null)
+              }}
               placeholder="https://example.com"
             />
           </label>
@@ -421,6 +445,41 @@ function SubmissionForm({
             <input type="checkbox" required name="rights" />
             {t('rights')}
           </label>
+          {conflict && (
+            <Notice tone="error">
+              {m[conflict.code]}{' '}
+              {conflict.code === 'ALREADY_LISTED' && (
+                <a
+                  className={s.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={href('tools/' + conflict.slug)}
+                >
+                  {t('view')}
+                </a>
+              )}
+              {conflict.code === 'DUPLICATE_OWN' && (
+                <a
+                  className={s.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={href('submit') + '?edit=' + conflict.slug}
+                >
+                  {t('edit')}
+                </a>
+              )}
+              {conflict.code === 'CONFLICT' && tool && (
+                <a
+                  className={s.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={href('submit') + '?edit=' + tool.slug + (back === 'admin' ? '&admin=1' : '')}
+                >
+                  {m.latest}
+                </a>
+              )}
+            </Notice>
+          )}
           <Failure error={error} />
           <div className={s.actions}>
             <SubmitButton label="send" busy={busy} icon={<Send size={16} />} />

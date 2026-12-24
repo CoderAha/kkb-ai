@@ -55,6 +55,14 @@ export function refresh() {
 export function track(name: 'login' | 'sign_up' | 'submit_tool') {
   window.dispatchEvent(new CustomEvent('kkb:track', { detail: { name } }))
 }
+export class SubmissionConflict extends Error {
+  constructor(
+    readonly code: 'CONFLICT' | 'DUPLICATE_URL' | 'DUPLICATE_OWN' | 'ALREADY_LISTED',
+    readonly slug?: string,
+  ) {
+    super(code)
+  }
+}
 export async function api<T = { ok: boolean }>(
   path: string,
   data?: object,
@@ -70,6 +78,16 @@ export async function api<T = { ok: boolean }>(
     signal,
   })
   const result = await response.json()
+  if (path === 'submit' && response.status === 409) {
+    const code = result?.code
+    if (code === 'CONFLICT' || code === 'DUPLICATE_URL') throw new SubmissionConflict(code)
+    if (
+      (code === 'DUPLICATE_OWN' || code === 'ALREADY_LISTED') &&
+      typeof result.slug === 'string' &&
+      /^[a-z0-9][a-z0-9_-]{0,119}$/.test(result.slug)
+    )
+      throw new SubmissionConflict(code, result.slug)
+  }
   if (!response.ok) throw errorKey(result?.code)
   return result
 }
@@ -230,10 +248,6 @@ export function shortNumber(value: number | undefined, lang: Lang) {
     value || 0,
   )
 }
-export function ratio(views?: number, clicks?: number) {
-  return views ? (((clicks || 0) * 100) / views).toFixed(1) + '%' : '—'
-}
-
 function csvField(value: string | number) {
   // Quote separators, strip embedded newlines and neutralize spreadsheet formulas,
   // even when their operators follow whitespace or use full-width characters.

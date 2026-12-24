@@ -3061,4 +3061,500 @@ export const catalog: Tool[] = [
     },
     logo: '/brands/consensus.svg',
   },
+  {
+    slug: 'obs-studio',
+    name: 'OBS Studio',
+    url: 'https://obsproject.com/',
+    category: 'video',
+    pricing: 'open-source',
+    tags: ['Screen Recording', 'Live Streaming', 'Webcam'],
+    copy: {
+      en: {
+        tagline: 'Record a tutorial with your screen and webcam in one scene.',
+        description:
+          'Add the app window and webcam as separate sources, then move the camera view clear of the controls. Check the microphone meter in the mixer and play back a short test before recording or going live.',
+      },
+      zh: {
+        tagline: '把窗口和摄像头放在同一画面，录课或直播。',
+        description:
+          '将演示窗口和摄像头分别添加为来源，调整人像位置，避开要讲解的按钮。说几句话，看看混音器里的麦克风电平是否跳动，再试录一小段回放，确认后开始录制或直播。',
+      },
+      ja: {
+        tagline: '画面とカメラ映像を重ねて解説を録画・配信。',
+        description:
+          '実演するアプリのウィンドウとカメラを別々のソースとして追加し、操作ボタンに顔が重ならないよう配置します。声を出して音声ミキサーのマイクレベルを確認し、本番前に短い試し録りを再生しましょう。',
+      },
+      'zh-tw': {
+        tagline: '把視窗和攝影機畫面放在一起，錄課或直播。',
+        description:
+          '分別加入示範用的視窗和攝影機作為來源，移動人像，避開要介紹的按鈕。說幾句話，查看混音器中的麥克風音量表是否有反應，再試錄一小段並回放，確認後再錄影或直播。',
+      },
+      ko: {
+        tagline: '화면과 웹캠 영상을 함께 담아 강의 녹화하기',
+        description:
+          '시연할 앱 창과 웹캠을 별도 소스로 추가하고 조작 버튼을 가리지 않도록 카메라 화면을 옮기세요. 말을 하면서 오디오 믹서의 마이크 레벨을 확인하고, 녹화나 생방송 전에 짧게 시험 녹화해 재생해 보세요.',
+      },
+      fr: {
+        tagline: 'Filmez l’écran et la webcam dans une même scène.',
+        description:
+          'Ajoutez la fenêtre de démonstration et la webcam comme deux sources distinctes. Déplacez le portrait pour dégager les commandes, puis vérifiez le niveau du micro dans le mélangeur. Visionnez un court essai avant d’enregistrer le tutoriel ou de passer en direct.',
+      },
+      de: {
+        tagline: 'Bildschirm und Webcam zusammen aufnehmen oder live übertragen.',
+        description:
+          'Fügen Sie das Programmfenster und die Webcam als eigene Quellen hinzu. Platzieren Sie das Kamerabild so, dass alle Bedienelemente sichtbar bleiben. Prüfen Sie den Mikrofonpegel im Mixer und spielen Sie vor der Aufnahme oder dem Livestream einen kurzen Test ab.',
+      },
+      ru: {
+        tagline: 'Запись уроков с экраном и веб-камерой в одном кадре',
+        description:
+          'Добавьте окно программы и веб-камеру как отдельные источники. Расположите изображение с камеры так, чтобы оно не заслоняло кнопки. Проверьте уровень микрофона в микшере и просмотрите пробную запись перед съёмкой или эфиром.',
+      },
+      es: {
+        tagline: 'Graba la pantalla y la cámara en una misma escena.',
+        description:
+          'Añade la ventana de la aplicación y la cámara como fuentes independientes. Mueve la imagen de la cámara para dejar los controles a la vista. Revisa el nivel del micrófono en el mezclador y reproduce una prueba breve antes de grabar o emitir en directo.',
+      },
+      pt: {
+        tagline: 'Grave a tela e a webcam na mesma cena.',
+        description:
+          'Adicione a janela do aplicativo e a webcam como fontes distintas. Posicione a imagem da câmera sem cobrir os botões. Confira o nível do microfone no mixer e assista a um teste curto antes de gravar ou entrar ao vivo.',
+      },
+    },
+    logo: '/brands/obs-studio.png',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'audacity',
+    name: 'Audacity',
+    url: 'https://www.audacityteam.org/',
+    category: 'audio',
+    pricing: 'open-source',
+    tags: ['Audio Editing', 'Noise Reduction', 'Podcast'],
+    copy: {
+      en: {
+        tagline: 'Reduce steady background noise in a voice recording.',
+        description:
+          'Find a pause with only the fan running and use Noise Reduction to capture a noise profile. Select the interview, open the effect again and preview it. Ease off if the voice loses clarity or takes on a metallic sound.',
+      },
+      zh: {
+        tagline: '取一段风扇底噪作样本，给访谈录音降噪。',
+        description:
+          '在说话间隙选中一段只有风扇声的录音，用降噪功能获取噪声样本。接着选中要处理的访谈，重新打开降噪效果试听。如果人声变得含糊或带有金属音，就调低降噪强度。',
+      },
+      ja: {
+        tagline: '声の録音から一定のファン音を抑える。',
+        description:
+          '会話の合間でファンの音だけが入った箇所を選び、ノイズ低減機能でプロファイルを取得します。インタビューの対象範囲を選んで再び効果を開き、試聴しましょう。声がこもったり金属的に聞こえたりしたら、低減量を下げます。',
+      },
+      'zh-tw': {
+        tagline: '取樣風扇的背景聲，降低訪談錄音的雜音。',
+        description:
+          '趁說話停頓時，選取一段只有風扇聲的錄音，用降噪功能取得雜訊樣本。接著選取要處理的訪談，重新開啟降噪效果試聽。如果人聲變得模糊或出現金屬音，就調低降噪強度。',
+      },
+      ko: {
+        tagline: '소음 샘플로 인터뷰 녹음의 일정한 잡음 줄이기',
+        description:
+          '대화가 잠시 멈춘 구간에서 팬 소리만 나는 부분을 골라 노이즈 감소 효과로 잡음 프로필을 만드세요. 인터뷰 구간을 선택해 같은 효과를 다시 열고 미리 들어 보세요. 목소리가 뭉개지거나 쇳소리가 나면 강도를 낮추세요.',
+      },
+      fr: {
+        tagline: 'Atténuez un bruit de fond constant dans une interview.',
+        description:
+          'Repérez une pause où seul le ventilateur tourne et capturez son profil avec l’effet de réduction du bruit. Sélectionnez l’entretien, rouvrez l’effet et écoutez un aperçu. Réduisez l’intensité si la voix devient étouffée ou métallique.',
+      },
+      de: {
+        tagline: 'Gleichmäßige Störgeräusche aus Interviews herausfiltern.',
+        description:
+          'Markieren Sie eine Sprechpause, in der nur der Lüfter zu hören ist, und ermitteln Sie mit der Rauschverminderung das Geräuschprofil. Wählen Sie das Interview aus, öffnen Sie den Effekt erneut und hören Sie die Vorschau an. Verringern Sie die Stärke, wenn die Stimme dumpf oder metallisch klingt.',
+      },
+      ru: {
+        tagline: 'Подавление постоянного фонового шума в интервью',
+        description:
+          'Выделите паузу, в которой слышен только вентилятор, и получите профиль шума в настройках шумоподавления. Выберите нужную часть интервью, снова откройте эффект и прослушайте результат. Если голос звучит глухо или приобретает металлический оттенок, уменьшите степень подавления.',
+      },
+      es: {
+        tagline: 'Reduce el ruido de fondo constante en una entrevista.',
+        description:
+          'Selecciona una pausa en la que solo se oiga el ventilador y obtén el perfil de ruido con el efecto de reducción de ruido. Selecciona la entrevista, vuelve a abrir el efecto y escucha una muestra. Baja la intensidad si la voz pierde claridad o suena metálica.',
+      },
+      pt: {
+        tagline: 'Reduza o ruído de fundo constante de uma entrevista.',
+        description:
+          'Selecione uma pausa em que só se ouça o ventilador e capture o perfil de ruído com o efeito de redução de ruído. Selecione a entrevista, abra o efeito de novo e ouça uma prévia. Diminua a intensidade se a voz ficar abafada ou metálica.',
+      },
+    },
+    logo: '/brands/audacity.png',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'kdenlive',
+    name: 'Kdenlive',
+    url: 'https://kdenlive.org/',
+    category: 'video',
+    pricing: 'open-source',
+    tags: ['Video Editing', 'Subtitles', 'SRT'],
+    copy: {
+      en: {
+        tagline: 'Edit video and sync SRT subtitles on the timeline.',
+        description:
+          'Import an SRT file into the subtitle track and replay a section where the speaker pauses. Adjust the start and end of each caption to match the voice. After cutting the video, check the sync near the end and export a separate SRT file.',
+      },
+      zh: {
+        tagline: '剪辑视频，在时间线上逐句对齐字幕。',
+        description:
+          '把 SRT 文件导入字幕轨，回放说话人有停顿的片段，按声音调整每句字幕的起止时间。剪掉多余画面后，跳到片尾检查字幕是否仍然同步，再单独导出一份 SRT 文件。',
+      },
+      ja: {
+        tagline: '動画を編集し、タイムラインで字幕のずれを調整。',
+        description:
+          '字幕トラックに SRT ファイルを読み込み、話し手が一息つく場面を再生します。声に合わせて各字幕の開始と終了を調整しましょう。映像をカットしたら終盤の同期も確かめ、字幕を別の SRT ファイルに書き出します。',
+      },
+      'zh-tw': {
+        tagline: '剪輯影片，在時間軸上逐句對齊字幕。',
+        description:
+          '將 SRT 檔匯入字幕軌，重播說話者有停頓的片段，依照語音調整每句字幕的起訖時間。剪掉多餘畫面後，跳到片尾確認字幕是否仍然同步，再另外匯出一份 SRT 檔。',
+      },
+      ko: {
+        tagline: '타임라인에서 영상 편집과 SRT 자막 싱크 맞추기',
+        description:
+          '자막 트랙에 SRT 파일을 불러오고 말이 잠시 끊기는 장면을 재생하세요. 목소리에 맞춰 각 자막의 시작과 끝을 조정하세요. 편집한 뒤에는 영상 끝부분도 싱크가 맞는지 확인하고 자막을 별도 SRT 파일로 내보내세요.',
+      },
+      fr: {
+        tagline: 'Montez la vidéo et calez les sous-titres sur la voix.',
+        description:
+          'Importez un fichier SRT sur la piste de sous-titres et repérez une pause dans le dialogue. Ajustez le début et la fin de chaque réplique sur la timeline. Après le montage, vérifiez la synchronisation près de la fin et exportez les sous-titres dans un fichier SRT distinct.',
+      },
+      de: {
+        tagline: 'Videos schneiden und SRT-Untertitel auf der Zeitleiste anpassen.',
+        description:
+          'Importieren Sie eine SRT-Datei in die Untertitelspur und spielen Sie eine Stelle mit Sprechpausen ab. Passen Sie Anfang und Ende jedes Untertitels an die Stimme an. Prüfen Sie nach dem Schnitt die Synchronität am Filmende und exportieren Sie eine separate SRT-Datei.',
+      },
+      ru: {
+        tagline: 'Монтаж видео и синхронизация субтитров SRT',
+        description:
+          'Импортируйте файл SRT на дорожку субтитров и воспроизведите отрывок с паузами в речи. Подгоните начало и конец каждой реплики под звук. После монтажа проверьте синхронизацию в конце ролика и экспортируйте субтитры в отдельный файл SRT.',
+      },
+      es: {
+        tagline: 'Edita el vídeo y sincroniza subtítulos SRT en la línea de tiempo.',
+        description:
+          'Importa un archivo SRT en la pista de subtítulos y reproduce un fragmento con pausas al hablar. Ajusta el inicio y el final de cada subtítulo a la voz. Tras el montaje, comprueba la sincronización al final del vídeo y exporta un SRT aparte.',
+      },
+      pt: {
+        tagline: 'Edite vídeos e sincronize legendas SRT na linha do tempo.',
+        description:
+          'Importe um arquivo SRT para a faixa de legendas e reproduza um trecho com pausas na fala. Ajuste o início e o fim de cada legenda de acordo com a voz. Após os cortes, confira a sincronia no fim do vídeo e exporte um SRT separado.',
+      },
+    },
+    logo: '/brands/kdenlive.png',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'inkscape',
+    name: 'Inkscape',
+    url: 'https://inkscape.org/',
+    category: 'design',
+    pricing: 'open-source',
+    tags: ['Vector', 'SVG', 'Illustration'],
+    copy: {
+      en: {
+        tagline: 'Turn a scanned sketch into editable SVG paths.',
+        description:
+          'Import a high-contrast sketch, select it and open Trace Bitmap from the Path menu. Adjust the preview until the gaps in the drawing stay open. Inspect the curves, clean up stray shapes and save the result as SVG.',
+      },
+      zh: {
+        tagline: '将手绘草图描成可编辑的 SVG 路径。',
+        description:
+          '导入黑白分明的草图并选中，从路径菜单打开位图描摹功能。一边调整参数一边看预览，确保线条之间的空隙还在。描摹后放大检查曲线，删掉多余形状，再存为 SVG。',
+      },
+      ja: {
+        tagline: '手描きの下絵を編集可能な SVG パスに変換。',
+        description:
+          '白黒がはっきりした下絵を読み込み、選択して「パス」から「ビットマップのトレース」を開きます。線の隙間がつぶれないようプレビューを見ながら調整します。トレース後は曲線を拡大して余分な図形を取り除き、SVG で保存しましょう。',
+      },
+      'zh-tw': {
+        tagline: '把手繪草圖描成可編輯的 SVG 路徑。',
+        description:
+          '匯入黑白分明的草圖並選取，在「路徑」選單開啟點陣圖描繪功能。邊調整參數邊看預覽，確保線條之間還留有空隙。描繪後放大檢查曲線，刪除多餘的形狀，再存成 SVG。',
+      },
+      ko: {
+        tagline: '스캔한 스케치를 편집 가능한 SVG 경로로 변환하기',
+        description:
+          '명암이 뚜렷한 스케치를 불러와 선택한 뒤 경로 메뉴에서 비트맵 추적을 여세요. 미리 보기를 보면서 선 사이의 틈이 유지되도록 설정을 조정하세요. 추적한 곡선을 확대해 불필요한 모양을 지우고 SVG로 저장하세요.',
+      },
+      fr: {
+        tagline: 'Transformez un croquis numérisé en tracés SVG modifiables.',
+        description:
+          'Importez un dessin bien contrasté, sélectionnez-le et lancez la vectorisation du bitmap dans le menu Chemin. Ajustez l’aperçu pour préserver les espaces entre les traits. Zoomez sur les courbes, supprimez les formes parasites et enregistrez en SVG.',
+      },
+      de: {
+        tagline: 'Eine eingescannte Skizze in bearbeitbare SVG-Pfade umwandeln.',
+        description:
+          'Importieren und markieren Sie eine kontrastreiche Skizze und wählen Sie im Menü „Pfad“ die Funktion „Bitmap nachzeichnen“. Passen Sie die Einstellungen an, bis in der Vorschau alle Zwischenräume offen bleiben. Prüfen Sie die Kurven im Detail, löschen Sie überflüssige Formen und speichern Sie die Datei als SVG.',
+      },
+      ru: {
+        tagline: 'Преобразование скана рисунка в редактируемые контуры SVG',
+        description:
+          'Импортируйте контрастный рисунок, выделите его и откройте трассировку растра в меню «Контур». Настройте параметры так, чтобы на предпросмотре сохранились просветы между линиями. Увеличьте масштаб, проверьте кривые, удалите лишние фигуры и сохраните файл в формате SVG.',
+      },
+      es: {
+        tagline: 'Convierte un boceto escaneado en trazados SVG editables.',
+        description:
+          'Importa un dibujo con buen contraste, selecciónalo y abre la vectorización de mapas de bits en el menú Trayecto. Ajusta los parámetros hasta que la vista previa conserve los huecos entre los trazos. Amplía las curvas, elimina las formas sobrantes y guarda el archivo como SVG.',
+      },
+      pt: {
+        tagline: 'Converta um esboço digitalizado em caminhos SVG editáveis.',
+        description:
+          'Importe um desenho com bom contraste, selecione a imagem e abra a vetorização de bitmap no menu Caminho. Ajuste as opções até que a prévia preserve os espaços entre os traços. Amplie as curvas, remova as formas indesejadas e salve em SVG.',
+      },
+    },
+    logo: '/brands/inkscape.png',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'excalidraw',
+    name: 'Excalidraw',
+    url: 'https://excalidraw.com/',
+    category: 'design',
+    pricing: 'open-source',
+    tags: ['Whiteboard', 'Flowchart', 'Collaboration'],
+    copy: {
+      en: {
+        tagline: 'Sketch a shared flowchart with arrows that follow the boxes.',
+        description:
+          'Draw a box for each sign-up step on the free whiteboard and attach arrows to the boxes so the links follow when you move them. Export a PNG for review and keep the .excalidraw file for edits. Plus is a separate paid plan.',
+      },
+      zh: {
+        tagline: '协作画流程图，移动方框时连线跟着走。',
+        description:
+          '在免费白板上为注册流程的每一步画个框，把箭头两端连到对应方框，调整布局时连线会跟着移动。导出 PNG 供讨论，保留 .excalidraw 文件继续编辑。Plus 方案另收费。',
+      },
+      ja: {
+        tagline: '図形を動かしても矢印がついてくるフロー図を共同編集。',
+        description:
+          '無料のホワイトボードに登録手順を一つずつ枠で描き、矢印の両端を枠につなぐと、配置を変えても線が追従します。確認用に PNG を書き出し、編集用の .excalidraw ファイルも残しましょう。Plus は別料金です。',
+      },
+      'zh-tw': {
+        tagline: '協作繪製流程圖，移動方塊時連線跟著走。',
+        description:
+          '在免費白板上為註冊流程的每一步畫個框，把箭頭兩端連到對應方塊，調整版面時連線就會跟著移動。匯出 PNG 供討論，保留 .excalidraw 檔方便修改。Plus 方案另收費。',
+      },
+      ko: {
+        tagline: '도형을 옮겨도 화살표가 따라오는 순서도 함께 그리기',
+        description:
+          '무료 화이트보드에 가입 단계를 상자로 그린 뒤 화살표 양 끝을 연결하면 배치를 바꿔도 선이 따라옵니다. 검토용 PNG를 내보내고 편집용 .excalidraw 파일도 보관하세요. Plus는 별도 유료 요금제입니다.',
+      },
+      fr: {
+        tagline: 'Tracez ensemble un schéma dont les flèches suivent les blocs.',
+        description:
+          'Sur le tableau blanc gratuit, dessinez un bloc par étape d’inscription et reliez les blocs par des flèches qui les suivent quand vous les déplacez. Exportez un PNG pour la discussion et gardez le fichier .excalidraw pour les retouches. La formule Plus est payante.',
+      },
+      de: {
+        tagline: 'Ablaufpläne gemeinsam zeichnen und Pfeile an Formen heften.',
+        description:
+          'Zeichnen Sie auf dem kostenlosen Whiteboard für jeden Anmeldeschritt ein Feld und heften Sie die Pfeilenden an die Felder, damit sich die Linien beim Verschieben anpassen. Exportieren Sie ein PNG zur Besprechung und behalten Sie die .excalidraw-Datei zum Bearbeiten. Der Plus-Tarif kostet extra.',
+      },
+      ru: {
+        tagline: 'Совместное создание блок-схем с привязкой стрелок',
+        description:
+          'На бесплатной доске нарисуйте по блоку для каждого шага регистрации и привяжите к ним концы стрелок, чтобы линии двигались вместе с блоками. Для обсуждения экспортируйте PNG, а для правок сохраните файл .excalidraw. Тариф Plus оплачивается отдельно.',
+      },
+      es: {
+        tagline: 'Dibuja en equipo diagramas con flechas que siguen a los bloques.',
+        description:
+          'En la pizarra gratuita, dibuja un bloque por cada paso del registro y une los extremos de las flechas a los bloques para que los sigan al moverlos. Exporta un PNG para la revisión y conserva el archivo .excalidraw para editarlo. El plan Plus se paga aparte.',
+      },
+      pt: {
+        tagline: 'Crie fluxogramas em equipe com setas que acompanham os blocos.',
+        description:
+          'No quadro gratuito, desenhe um bloco para cada etapa do cadastro e prenda as pontas das setas aos blocos para que as linhas acompanhem os movimentos. Exporte um PNG para revisão e guarde o arquivo .excalidraw para editar depois. O plano Plus é pago à parte.',
+      },
+    },
+    logo: '/brands/excalidraw.png',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'libreoffice',
+    name: 'LibreOffice',
+    url: 'https://www.libreoffice.org/',
+    category: 'productivity',
+    pricing: 'open-source',
+    tags: ['Documents', 'Spreadsheets', 'Presentations'],
+    copy: {
+      en: {
+        tagline: 'Edit office files and keep headers in view on long spreadsheets.',
+        description:
+          'Write documents in Writer, build slides in Impress or track a budget in Calc. Select B2 in the spreadsheet and freeze rows and columns from the View menu. Row 1 and column A will stay visible as you scroll.',
+      },
+      zh: {
+        tagline: '编辑文档和表格，滚动预算表时固定表头。',
+        description:
+          '用 Writer 写文档、Impress 做演示、Calc 管预算。在预算表选中 B2，从视图菜单冻结行和列，滚动时仍能看到首行的月份和 A 列的项目名。',
+      },
+      ja: {
+        tagline: '文書や表を編集し、長い予算表の見出しを固定。',
+        description:
+          'Writer で文書、Impress でスライド、Calc で予算表を作成できます。予算表で B2 を選び、表示メニューから行と列を固定します。スクロールしても 1 行目の月と A 列の項目名が見えます。',
+      },
+      'zh-tw': {
+        tagline: '編輯文件與試算表，捲動預算表時固定標題。',
+        description:
+          '用 Writer 寫文件、Impress 做簡報、Calc 管預算。在預算表中選取 B2，從檢視選單凍結列與欄，捲動時仍能看到第一列的月份和 A 欄的項目名稱。',
+      },
+      ko: {
+        tagline: '문서와 표를 편집하고 긴 예산표의 머리글 고정하기',
+        description:
+          'Writer로 문서를 쓰고 Impress로 발표 자료를 만들고 Calc로 예산을 관리할 수 있습니다. 예산표에서 B2 셀을 선택한 뒤 보기 메뉴에서 행과 열을 고정하세요. 스크롤해도 첫 행의 월과 A열의 항목명이 보입니다.',
+      },
+      fr: {
+        tagline: 'Modifiez vos documents et gardez les en-têtes du tableur en vue.',
+        description:
+          'Rédigez avec Writer, créez des diaporamas dans Impress et gérez votre budget dans Calc. Sélectionnez B2 et figez les lignes et les colonnes depuis le menu Affichage. Les mois de la première ligne et les postes de la colonne A restent visibles pendant le défilement.',
+      },
+      de: {
+        tagline: 'Dokumente bearbeiten und Tabellenköpfe beim Scrollen im Blick behalten.',
+        description:
+          'Schreiben Sie in Writer, erstellen Sie Folien in Impress und verwalten Sie Ihr Budget in Calc. Wählen Sie im Budgetplan B2 und fixieren Sie über das Menü „Ansicht“ die Zeilen und Spalten. Beim Scrollen bleiben die Monate in Zeile 1 und die Posten in Spalte A sichtbar.',
+      },
+      ru: {
+        tagline: 'Работа с документами и закрепление заголовков в таблицах',
+        description:
+          'В Writer можно писать тексты, в Impress делать презентации, а в Calc вести бюджет. Выделите ячейку B2 и закрепите строки и столбцы через меню «Вид». При прокрутке будут видны месяцы в первой строке и названия статей в столбце A.',
+      },
+      es: {
+        tagline: 'Edita documentos e inmoviliza encabezados en hojas de cálculo.',
+        description:
+          'Redacta textos en Writer, prepara diapositivas en Impress y lleva el presupuesto en Calc. Selecciona B2 e inmoviliza las filas y columnas desde el menú Ver. Al desplazarte, seguirás viendo los meses de la primera fila y los conceptos de la columna A.',
+      },
+      pt: {
+        tagline: 'Edite documentos e mantenha os cabeçalhos da planilha à vista.',
+        description:
+          'Escreva textos no Writer, crie slides no Impress e controle o orçamento no Calc. Selecione B2 e congele linhas e colunas pelo menu Exibir. Ao rolar a planilha, os meses da primeira linha e os itens da coluna A continuam visíveis.',
+      },
+    },
+    logo: '/brands/libreoffice.ico',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'handbrake',
+    name: 'HandBrake',
+    url: 'https://handbrake.fr/',
+    category: 'video',
+    pricing: 'open-source',
+    tags: ['Video Compression', 'Transcoding', 'Video Converter'],
+    copy: {
+      en: {
+        tagline: 'Test video compression on a short clip before converting the full file.',
+        description:
+          'Start with a preset and encode a short preview with movement and small text. Adjust the quality and compare the detail and file size of both samples. With constant quality, the final size depends on the footage.',
+      },
+      zh: {
+        tagline: '先试压一小段，选好画质再转码整段视频。',
+        description:
+          '选一个转码预设，找一段有运动画面和小字的片段做预览编码。调整画质后再试一次，对比两段样片的细节和文件大小。使用恒定质量模式时，成片大小会随画面内容变化。',
+      },
+      ja: {
+        tagline: '短い映像で圧縮を試し、画質を決めてから全編を変換。',
+        description:
+          'プリセットを選び、動きと小さな文字がある箇所をプレビュー用にエンコードします。画質を変えてもう一度試し、細部の見え方とファイルサイズを比べましょう。固定品質モードでは映像の内容によって容量が変わります。',
+      },
+      'zh-tw': {
+        tagline: '先試壓一小段，選好畫質再轉檔整部影片。',
+        description:
+          '選一組轉檔預設，找一段有動態畫面和小字的片段進行預覽編碼。調整畫質後再試一次，比較兩段樣片的細節與檔案大小。使用固定品質模式時，成品大小會隨畫面內容而變化。',
+      },
+      ko: {
+        tagline: '짧은 구간으로 압축 화질을 비교한 뒤 영상 변환하기',
+        description:
+          '프리셋을 고르고 움직임과 작은 글씨가 있는 장면을 짧게 미리 인코딩하세요. 화질을 바꿔 한 번 더 인코딩한 뒤 두 영상의 세부 묘사와 파일 크기를 비교하세요. 고정 화질 모드에서는 영상 내용에 따라 결과 파일 크기가 달라집니다.',
+      },
+      fr: {
+        tagline: 'Testez la compression sur un extrait avant de convertir la vidéo.',
+        description:
+          'Choisissez un préréglage et encodez un court aperçu avec du mouvement et de petits caractères. Modifiez la qualité, puis comparez les détails et le poids des deux extraits. À qualité constante, la taille du fichier final dépend du contenu des images.',
+      },
+      de: {
+        tagline: 'Videokompression vor dem Umwandeln an einem Ausschnitt testen.',
+        description:
+          'Wählen Sie eine Voreinstellung und kodieren Sie als Vorschau eine kurze Szene mit Bewegung und kleiner Schrift. Ändern Sie die Qualität und vergleichen Sie Details und Dateigröße beider Proben. Bei konstanter Qualität hängt die endgültige Größe vom Bildinhalt ab.',
+      },
+      ru: {
+        tagline: 'Проверка сжатия на отрывке перед конвертацией видео',
+        description:
+          'Выберите предустановку и закодируйте для предпросмотра короткую сцену с движением и мелким текстом. Измените качество и сравните детализацию и размер двух пробных файлов. При постоянном качестве итоговый размер зависит от содержания видео.',
+      },
+      es: {
+        tagline: 'Prueba la compresión en un fragmento antes de convertir el vídeo.',
+        description:
+          'Elige un ajuste predefinido y codifica una vista previa con movimiento y texto pequeño. Cambia la calidad y compara el detalle y el tamaño de ambos archivos de prueba. En el modo de calidad constante, el tamaño final depende del contenido del vídeo.',
+      },
+      pt: {
+        tagline: 'Teste a compressão em um trecho antes de converter o vídeo.',
+        description:
+          'Escolha uma predefinição e codifique uma prévia curta com movimento e letras pequenas. Mude a qualidade e compare os detalhes e o tamanho dos dois arquivos de teste. No modo de qualidade constante, o tamanho final depende do conteúdo do vídeo.',
+      },
+    },
+    logo: '/brands/handbrake.ico',
+    publishedAt: '2026-12-24',
+  },
+  {
+    slug: 'gimp',
+    name: 'GIMP',
+    url: 'https://www.gimp.org/',
+    category: 'image',
+    pricing: 'open-source',
+    tags: ['Photo Editing', 'Layer Masks', 'Retouching'],
+    copy: {
+      en: {
+        tagline: 'Hide a photo background with a reversible layer mask.',
+        description:
+          'Add a white mask to the photo layer and select the mask thumbnail. Paint black over the background to hide it and white to restore any part of the subject you covered. Check the edges against a contrasting layer underneath.',
+      },
+      zh: {
+        tagline: '用图层蒙版隐藏照片背景，随时修回边缘。',
+        description:
+          '给照片图层添加白色蒙版，点选蒙版缩略图。用黑色画笔涂掉背景，误遮住的主体部分用白色画笔恢复。下方再垫一层对比色，放大检查发丝或产品边缘是否还留着原来的底色。',
+      },
+      ja: {
+        tagline: 'レイヤーマスクで写真の背景を隠し、輪郭を調整。',
+        description:
+          '写真のレイヤーに白いマスクを追加し、マスクのサムネイルを選択します。背景を黒で塗って隠し、被写体まで隠れた部分は白で塗り戻します。下に対照的な色のレイヤーを置き、輪郭に元の背景色が残っていないか確認しましょう。',
+      },
+      'zh-tw': {
+        tagline: '用圖層遮罩隱藏照片背景，隨時修回邊緣。',
+        description:
+          '替照片圖層加上白色遮罩，點選遮罩縮圖。用黑色筆刷塗抹背景使其隱藏，誤遮住的主體部分則用白色筆刷還原。下方再墊一層對比色，放大檢查髮絲或產品邊緣是否還留著原本的底色。',
+      },
+      ko: {
+        tagline: '레이어 마스크로 사진 배경을 숨기고 윤곽 다듬기',
+        description:
+          '사진 레이어에 흰색 마스크를 추가하고 마스크 썸네일을 선택하세요. 배경을 검은색으로 칠해 숨기고 실수로 가린 피사체는 흰색으로 칠해 복원하세요. 아래에 대비되는 색의 레이어를 깔고 가장자리를 확인하세요.',
+      },
+      fr: {
+        tagline: 'Masquez le fond d’une photo sans effacer les pixels.',
+        description:
+          'Ajoutez un masque blanc au calque de la photo et sélectionnez sa vignette. Peignez le fond en noir pour le masquer et repassez en blanc sur les parties du sujet cachées par erreur. Glissez un calque de couleur contrastante en dessous pour vérifier les contours.',
+      },
+      de: {
+        tagline: 'Fotohintergründe mit einer Ebenenmaske ausblenden.',
+        description:
+          'Fügen Sie der Fotoebene eine weiße Maske hinzu und wählen Sie deren Miniaturbild aus. Malen Sie mit Schwarz über den Hintergrund, um ihn auszublenden, und mit Weiß über versehentlich verdeckte Teile des Motivs. Prüfen Sie die Kanten mit einer kontrastfarbigen Ebene darunter.',
+      },
+      ru: {
+        tagline: 'Скрытие фона фотографии с помощью маски слоя',
+        description:
+          'Добавьте к слою фотографии белую маску и выберите её миниатюру. Закрасьте фон чёрным, чтобы скрыть его, а случайно скрытые части объекта верните белой кистью. Подложите слой контрастного цвета и проверьте края объекта.',
+      },
+      es: {
+        tagline: 'Oculta el fondo de una foto con una máscara de capa.',
+        description:
+          'Añade una máscara blanca a la capa de la foto y selecciona la miniatura de la máscara. Pinta de negro el fondo para ocultarlo y de blanco las partes del sujeto que hayas tapado por error. Coloca debajo una capa de color contrastante para revisar los bordes.',
+      },
+      pt: {
+        tagline: 'Oculte o fundo da foto com uma máscara de camada.',
+        description:
+          'Adicione uma máscara branca à camada da foto e selecione a miniatura da máscara. Pinte o fundo de preto para ocultá-lo e use branco para revelar o que escondeu por engano. Coloque por baixo uma camada de cor contrastante para conferir os contornos.',
+      },
+    },
+    logo: '/brands/gimp.png',
+    publishedAt: '2026-12-24',
+  },
 ]

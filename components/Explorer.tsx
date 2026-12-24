@@ -1,4 +1,5 @@
 'use client'
+import { PickFacts } from '@/components/PickFacts'
 import { useRef, useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -28,6 +29,8 @@ import {
 import { categories, prices, type Lang, type Tool, type Category } from '@/lib/types'
 import { tr, names, logoPath } from '@/lib/ui'
 import { matching } from '@/lib/search'
+import { filterUrl, readFilters, type Filters, type Order } from '@/lib/search-filters'
+import { pickText } from '@/lib/pick-text'
 import { useStore, track, tx } from './Shell'
 export const icons = {
   writing: PenLine,
@@ -68,7 +71,8 @@ export function Visit({ lang, tool, full = false }: { full?: boolean } & ItemPro
       className={full ? 'yellow' : 'icon'}
       href={tool.url}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="noopener"
+      referrerPolicy="origin"
       onClick={() => tx(tool.slug, 'click')}
       aria-label={label + ' · ' + tool.name}
       title={label}
@@ -199,7 +203,19 @@ export function CategoryList({ lang, tools }: { lang: Lang; tools: Tool[] }) {
     </div>
   )
 }
-export function Compare({ lang, tools, ids }: { lang: Lang; tools: Tool[]; ids: string[] }) {
+export function Compare({
+  lang,
+  tools,
+  ids,
+  suggestions,
+  uses,
+}: {
+  lang: Lang
+  tools: Tool[]
+  ids: string[]
+  suggestions?: React.ReactNode
+  uses?: Record<string, string>
+}) {
   const { compare, setCompared, toast } = useStore(),
     n = names(lang),
     t = tr(lang)
@@ -258,6 +274,18 @@ export function Compare({ lang, tools, ids }: { lang: Lang; tools: Tool[]; ids: 
           </button>
         )}
       </div>
+      {choices.length > items.length && (
+        <p className="compare-notice" role="status">
+          {pickText[lang].gone}
+        </p>
+      )}
+      {items.length === 0 && (
+        <section className="compare-start">
+          <h2>{pickText[lang].choose}</h2>
+          <p>{pickText[lang].chooseHint}</p>
+          {suggestions}
+        </section>
+      )}
       <div className="comparegrid">
         {items.map((p) => (
           <article className="panel" key={p.slug}>
@@ -272,9 +300,15 @@ export function Compare({ lang, tools, ids }: { lang: Lang; tools: Tool[]; ids: 
             <h2>
               <Link href={'/' + lang + '/tools/' + p.slug}>{p.name}</Link>
             </h2>
-            <p>
-              {n.cat[p.category]} · {n.price[p.pricing]}
-            </p>
+            <div className="comparison-labels">
+              <span>{n.cat[p.category]}</span>
+              <span className={'price ' + p.pricing}>{n.price[p.pricing]}</span>
+            </div>
+            <div className="selection-use">
+              <small>{pickText[lang].best}</small>
+              <h3>{uses && Object.hasOwn(uses, p.slug) ? uses[p.slug] : p.copy[lang].tagline}</h3>
+            </div>
+            {uses && Object.hasOwn(uses, p.slug) && <PickFacts lang={lang} slug={p.slug} />}
             <p>{p.copy[lang].description}</p>
             <Visit tool={p} lang={lang} full />
           </article>
@@ -287,24 +321,80 @@ export default function Explorer({
   lang,
   tools,
   category,
-  initial = '',
+  initial,
+  shortcuts,
   rank = false,
 }: {
   lang: Lang
   tools: Tool[]
   category?: Category
-  initial?: string
+  initial?: Filters
+  shortcuts?: React.ReactNode
   rank?: boolean
 }) {
   const n = names(lang),
     t = tr(lang),
     home = !category && !rank
-  const [q, Q] = useState(initial),
-    [cat, C] = useState<string>(category || ''),
-    [price, P] = useState(''),
-    [sort, S] = useState(rank ? 'top' : 'picks'),
-    [list, L] = useState(rank),
-    [max, A] = useState(16)
+  const [filters, setFilters] = useState<Filters>(
+    initial ?? {
+      q: '',
+      cat: category || '',
+      price: '',
+      sort: rank ? 'top' : 'auto',
+      list: rank,
+    },
+  )
+  const { q, cat, price, list } = filters
+  const sort = filters.sort === 'auto' && !q.trim() ? 'picks' : filters.sort
+  const bestMatch: Record<Lang, string> = {
+    en: 'Best match',
+    zh: '最匹配',
+    'zh-tw': '最符合',
+    ja: '関連度順',
+    ko: '관련도순',
+    fr: 'Pertinence',
+    de: 'Relevanz',
+    ru: 'По релевантности',
+    es: 'Relevancia',
+    pt: 'Relevância',
+  }
+  const [max, A] = useState(16)
+  const pendingWrite = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    const path = location.pathname
+    const restore = () => {
+      if (path !== location.pathname) return
+      window.clearTimeout(pendingWrite.current)
+      pendingWrite.current = undefined
+      const url = new URL(location.href)
+      const values = readFilters(url, category, rank)
+      setFilters(values)
+      const clean = filterUrl(url, values, category, rank)
+      if (clean !== url.href) history.replaceState(null, '', clean)
+    }
+    restore()
+    window.addEventListener('popstate', restore)
+    window.addEventListener('pageshow', restore)
+    return () => {
+      window.clearTimeout(pendingWrite.current)
+      window.removeEventListener('popstate', restore)
+      window.removeEventListener('pageshow', restore)
+    }
+  }, [lang, category, rank, initial])
+  function update(changes: Partial<Filters>, typing = false) {
+    const next = { ...filters, ...changes }
+    setFilters(next)
+    window.clearTimeout(pendingWrite.current)
+    const path = location.pathname
+    const write = () => {
+      pendingWrite.current = undefined
+      if (path !== location.pathname) return
+      const url = filterUrl(new URL(location.href), next, category, rank)
+      if (url !== location.href) history.replaceState(null, '', url)
+    }
+    if (typing) pendingWrite.current = window.setTimeout(write, 160)
+    else write()
+  }
   const search = useRef<HTMLInputElement>(null),
     top = useRef<HTMLDivElement>(null)
   const ranks = t('Most popular', '最受欢迎', '人気順')
@@ -324,32 +414,29 @@ export default function Explorer({
   useEffect(() => {
     A(16)
   }, [q, sort, cat, price])
-  const filtered = matching(tools, lang, q, cat, price)
-  filtered.sort((a, b) =>
-    sort === 'top'
-      ? score(b) - score(a)
-      : sort === 'new'
-        ? (b.createdAt || '').localeCompare(a.createdAt || '')
-        : sort === 'az'
-          ? a.name.localeCompare(b.name)
-          : Number(!!b.featured) - Number(!!a.featured),
-  )
+  const filtered = matching(tools, lang, q, cat, price, sort === 'auto')
+  if (sort !== 'auto') {
+    filtered.sort((a, b) =>
+      sort === 'top'
+        ? score(b) - score(a)
+        : sort === 'new'
+          ? (b.publishedAt || b.createdAt || '').localeCompare(a.publishedAt || a.createdAt || '')
+          : sort === 'az'
+            ? a.name.localeCompare(b.name, lang)
+            : Number(!!b.featured) - Number(!!a.featured),
+    )
+  }
   function find(value: string, reset = false) {
-    Q(value)
-    if (value.trim())
+    update(reset ? { q: value, cat: category || '', price: '' } : { q: value })
+    if (value.trim()) {
       track('search', {
         result_count:
           value === q && !reset
             ? filtered.length
-            : matching(tools, lang, value, reset ? '' : cat, reset ? '' : price).length,
+            : matching(tools, lang, value, reset ? category || '' : cat, reset ? '' : price).length,
       })
-    if (home) {
-      const u = new URL(location.href)
-      if (value) u.searchParams.set('q', value)
-      else u.searchParams.delete('q')
-      history.replaceState(null, '', u.pathname + u.search)
+      top.current?.scrollIntoView({ behavior: 'smooth' })
     }
-    if (innerWidth < 760) top.current?.scrollIntoView({ behavior: 'smooth' })
   }
   const label = t(
     'Search tools or describe a task…',
@@ -362,7 +449,6 @@ export default function Explorer({
       onSubmit={(e) => {
         e.preventDefault()
         find(q)
-        top.current?.scrollIntoView({ behavior: 'smooth' })
       }}
       role="search"
     >
@@ -371,9 +457,9 @@ export default function Explorer({
         maxLength={96}
         ref={search}
         value={q}
-        onChange={(e) => {
-          Q(e.target.value)
-          if (!e.target.value) find('')
+        onChange={(e) => update({ q: e.target.value }, !!e.target.value)}
+        onBlur={() => {
+          if (pendingWrite.current !== undefined) update({ q })
         }}
         placeholder={label}
         aria-label={label}
@@ -438,14 +524,7 @@ export default function Explorer({
                 t('Coding', '编程', '開発'),
                 'Claude',
               ].map((tag) => (
-                <button
-                  key={tag}
-                  onClick={() => {
-                    C('')
-                    P('')
-                    find(tag, true)
-                  }}
-                >
+                <button key={tag} onClick={() => find(tag, true)}>
                   {tag}
                 </button>
               ))}
@@ -455,6 +534,7 @@ export default function Explorer({
       ) : (
         <div className="smallSearch">{form}</div>
       )}
+      {home && !q && !cat && !price && shortcuts}
       <div className="scope" ref={top}>
         {!category && (
           <div className="chips">
@@ -466,7 +546,7 @@ export default function Explorer({
                   key={k}
                   aria-pressed={cat === k}
                   onClick={() => {
-                    C(k)
+                    update({ cat: k })
                     track('select_category', { category: k || 'all' })
                   }}
                 >
@@ -501,7 +581,7 @@ export default function Explorer({
                 aria-label={t('Pricing', '价格', '料金')}
                 value={price}
                 onChange={(e) => {
-                  P(e.target.value)
+                  update({ price: e.target.value })
                   track('filter_pricing', { pricing: e.target.value || 'all' })
                 }}
               >
@@ -516,20 +596,23 @@ export default function Explorer({
             {!rank && (
               <label>
                 <span>
-                  {sort === 'picks'
-                    ? t('Featured', '推荐排序', 'おすすめ')
-                    : sort === 'new'
-                      ? t('Newest', '最新', '新着順')
-                      : sort === 'top'
-                        ? ranks
-                        : 'A – Z'}
+                  {sort === 'auto'
+                    ? bestMatch[lang]
+                    : sort === 'picks'
+                      ? t('Featured', '推荐排序', 'おすすめ')
+                      : sort === 'new'
+                        ? t('Newest', '最新', '新着順')
+                        : sort === 'top'
+                          ? ranks
+                          : 'A – Z'}
                 </span>
                 <ChevronDown size={14} />
                 <select
                   value={sort}
-                  onChange={(e) => S(e.target.value)}
+                  onChange={(e) => update({ sort: e.target.value as Order })}
                   aria-label={t('Sort', '排序', '並び順')}
                 >
+                  {q.trim() && <option value="auto">{bestMatch[lang]}</option>}
                   <option value="picks">{t('Featured', '推荐排序', 'おすすめ')}</option>
                   <option value="new">{t('Newest', '最新', '新着順')}</option>
                   <option value="top">{ranks}</option>
@@ -541,11 +624,15 @@ export default function Explorer({
               <button
                 aria-label={t('Grid', '网格', 'グリッド')}
                 aria-pressed={!list}
-                onClick={() => L(false)}
+                onClick={() => update({ list: false })}
               >
                 <LayoutGrid size={16} />
               </button>
-              <button aria-label={t('List', '列表', 'リスト')} aria-pressed={list} onClick={() => L(true)}>
+              <button
+                aria-label={t('List', '列表', 'リスト')}
+                aria-pressed={list}
+                onClick={() => update({ list: true })}
+              >
                 <List size={18} />
               </button>
             </div>
@@ -560,14 +647,7 @@ export default function Explorer({
           <div className="empty">
             <Search size={29} />
             <h3>{t('No matching tools', '没找到匹配的工具', '該当するツールがありません')}</h3>
-            <button
-              className="minor"
-              onClick={() => {
-                C(category || '')
-                P('')
-                find('')
-              }}
-            >
+            <button className="minor" onClick={() => find('', true)}>
               {t('Clear filters', '清除筛选', '絞り込みを解除')}
             </button>
           </div>

@@ -19,7 +19,7 @@ Open [localhost:3000/en](http://localhost:3000/en). Try [the Chinese guides](htt
 
 ## What runs locally
 
-- Search by name, tag or task. Filter by category and pricing. Compare up to three tools.
+- Explore task collections under `/en/collections` and dated listings under `/en/new`. Search by name, tag or task. Filter by category and pricing. Compare up to three tools.
 - Switch between English, Simplified and Traditional Chinese, Korean, Japanese, French, German, Russian, Spanish and Brazilian Portuguese. Your theme and comparison list stay in your browser.
 - Follow a guide, inspect related tools and open the publisher’s website. The catalog and tutorials are an editorial snapshot. Ranking ties retain catalog order.
 - Inspect canonical links, language alternates, Open Graph metadata and JSON-LD. Public discovery routes include `/robots.txt`, `/sitemap.xml`, `/tools.json`, `/feed.xml`, `/llms.txt` and `/llms-full.txt`. Pass `?lang=zh` or `?lang=ja` to the feed and text endpoints.

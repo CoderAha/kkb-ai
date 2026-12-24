@@ -30,7 +30,7 @@ Use the [shared tool and user types](lib/types.ts) and [Studio data shapes](comp
 
 - Sign-up requires a five-character, case-insensitive image challenge. Issue it from the same origin, mark the response non-cacheable, and validate it once on the server before account creation or email delivery. Return `CAPTCHA_INVALID` on failure. The demo never issues a challenge.
 - 注册使用五位图形验证码，忽略字母大小写。请由同源后端提供不可缓存的图片，在创建账号和发信前一次性校验。失效或错误返回 `CAPTCHA_INVALID`。独立演示不发起验证请求。
-- `lang` accepts `en`, `zh`, `zh-tw`, `ko`, `ja`, `fr`, `de`, `ru`, `es` or `pt`. Use `slug` and `revision` when editing. Review actions are `approve`, `retry`, `reject`, `feature`, `unfeature`, `hide` and `delete`. Rejection requires a reason.
+- `lang` accepts `en`, `zh`, `zh-tw`, `ko`, `ja`, `fr`, `de`, `ru`, `es` or `pt`. Use `slug` and `revision` when editing. Unchanged published entries may return `unchanged: true`. For URL conflicts, return a slug only for `DUPLICATE_OWN` and `ALREADY_LISTED`. A private duplicate uses `DUPLICATE_URL` with no slug. Review actions are `approve`, `retry`, `reject`, `feature`, `unfeature`, `hide` and `delete`. Rejection requires a reason.
 - Use non-2xx JSON errors with a stable `code`, such as `UNAUTHORIZED`, `FORBIDDEN` or `INVALID_INPUT`. See [localized messages](components/StudioText.ts).
 - Use host-only HttpOnly session cookies over HTTPS with appropriate SameSite settings. Accept your frontend origin explicitly. Enforce session and role checks, CSRF protection, throttling and revision checks on the server. Mark private responses `Cache-Control: private, no-store`. No API credentials belong in the frontend.
 - 账户与管理员权限必须由后端校验。请为前端域名设置安全的会话 Cookie，明确允许的来源，并实现跨站请求防护、限流、提交版本检查与私有响应禁用缓存。接口源地址不要包含任何密钥。

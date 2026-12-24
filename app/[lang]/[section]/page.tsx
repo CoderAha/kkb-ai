@@ -1,3 +1,7 @@
+import { initialFilters, isFiltered } from '@/lib/results'
+import { CollectionList } from '@/components/Collections'
+import { selections } from '@/lib/topics'
+import { pickCopy } from '@/lib/pick-copy'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -10,7 +14,7 @@ import { Policy } from '@/components/Content'
 import Explorer, { CategoryList, Compare } from '@/components/Explorer'
 type Props = {
   params: Promise<{ lang: string; section: string }>
-  searchParams: Promise<{ tools?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 async function keys(params: Props['params']) {
   const { lang, section } = await params
@@ -64,14 +68,15 @@ function desc(l: Lang, s: string) {
     )[s] || names(l).summary
   )
 }
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { l, s } = await keys(params)
   return meta(
     l,
     '/' + s,
     names(l)[s],
     desc(l, s),
-    s === 'submit' || wide.some((k) => k === s && k !== 'compare'),
+    (s === 'submit' || wide.some((k) => k === s && k !== 'compare')) &&
+      !(s === 'rankings' && isFiltered(await searchParams)),
     false,
     s === 'categories' || s === 'rankings' ? contentDate(await tools()) : undefined,
   )
@@ -94,7 +99,19 @@ export default async function Page({ params, searchParams }: Props) {
     )
   if (studio.some((k) => k === s)) return <Studio section={s as (typeof studio)[number]} lang={l} />
   const rows = ['categories', 'compare', 'rankings'].includes(s) ? await tools() : []
-  const ids = (await searchParams).tools
+  const query = await searchParams,
+    ids = query.tools
+  const groups = s === 'compare' ? selections(rows) : []
+  const selected = typeof ids === 'string' ? ids.split(',').slice(0, 3) : []
+  const byRelevance = [...groups].sort(
+    (a, b) =>
+      b.entries.filter((x) => selected.includes(x.tool.slug)).length -
+      a.entries.filter((x) => selected.includes(x.tool.slug)).length,
+  )
+  const uses: Record<string, string> = {}
+  for (const g of byRelevance)
+    for (const e of g.entries) uses[e.tool.slug] ??= pickCopy[l][g.key].uses[e.position]
+
   const ranked = [...rows].sort(
     (a, b) => (b.clicks || 0) + 2 * (b.saves || 0) - (a.clicks || 0) - 2 * (a.saves || 0),
   )
@@ -123,9 +140,16 @@ export default async function Page({ params, searchParams }: Props) {
       {s === 'categories' ? (
         <CategoryList lang={l} tools={rows} />
       ) : s === 'rankings' ? (
-        <Explorer tools={rows} lang={l} rank />
+        <Explorer tools={rows} lang={l} initial={initialFilters(query, undefined, true)} rank />
       ) : s === 'compare' ? (
-        <Compare lang={l} tools={rows} ids={typeof ids === 'string' ? ids.split(',').slice(0, 3) : []} />
+        <Compare
+          lang={l}
+          tools={rows}
+          key={selected.join(',')}
+          ids={selected}
+          uses={uses}
+          suggestions={<CollectionList lang={l} groups={groups} compare />}
+        />
       ) : s === 'guides' ? (
         <div className="guides">
           {guides.map((g, i) => (
