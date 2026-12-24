@@ -8,6 +8,7 @@
   --soft: #f3f3f0;
   --quiet: #84858a;
   --focus: #9b6600;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75 8 10.25l4.5-4.5' fill='none' stroke='%23494d54' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 html[data-theme='dark'] {
   color-scheme: dark;
@@ -19,6 +20,7 @@ html[data-theme='dark'] {
   --soft: #2c2c2e;
   --quiet: #a5a5aa;
   --focus: #ffd641;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75 8 10.25l4.5-4.5' fill='none' stroke='%23dadce0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 * {
   box-sizing: border-box;
@@ -43,6 +45,28 @@ a {
 button {
   cursor: pointer;
 }
+/* Paint inside the native control so the arrow stays clickable on every platform. */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--select-inset, 10px) center;
+  background-size: var(--select-size, 16px) var(--select-size, 16px);
+  padding-right: calc(var(--select-inset, 10px) + var(--select-size, 16px) + var(--select-gap, 8px));
+}
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none;
+    padding-right: 8px;
+  }
+}
+select:disabled:not([multiple]):not([size]),
 button:disabled {
   cursor: not-allowed;
 }
@@ -256,7 +280,7 @@ body {
   border: 1px solid var(--line);
 }
 .minor:hover {
-  background: var(--soft);
+  background-color: var(--soft);
 }
 .submit {
   margin-left: 12px;
@@ -494,10 +518,15 @@ kbd {
   color: var(--ink);
   border-radius: 9px;
 }
+.sorters label {
+  padding-right: 10px;
+}
+.sorters svg {
+  flex: none;
+}
 .sorters select {
   position: absolute;
   inset: 0;
-  cursor: pointer;
   width: 100%;
   height: 100%;
   opacity: 0;
@@ -1982,26 +2011,19 @@ small {
   font-weight: 500;
 }
 .spec-filters select {
-  appearance: none;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--ink);
-  padding: 0 32px 0 12px;
+  padding-block: 0;
+  padding-left: 12px;
   height: 40px;
-  cursor: pointer;
   min-width: 0;
   width: 100%;
   font: inherit;
-  text-overflow: ellipsis;
-}
-.spec-filters label > svg {
-  position: absolute;
-  right: 10px;
-  pointer-events: none;
 }
 .spec-filters label[data-active='true'] select {
-  background: var(--soft);
+  background-color: var(--soft);
   border-color: var(--ink);
 }
 .spec-filters select:hover {
@@ -2038,6 +2060,26 @@ small {
   }
   .spec-filters select {
     height: 44px;
+  }
+}
+@media (max-width: 430px) {
+  .spec-filters select {
+    --select-size: 14px;
+    --select-inset: 7px;
+    --select-gap: 5px;
+    padding-left: 8px;
+    font-size: 13px;
+  }
+}
+/* Give the longer offline and free allowance labels a full row on small phones. */
+@media (max-width: 380px) {
+  :is(html[lang='de'], html[lang='ru']) .spec-filters label:has([name='offline'], [name='quota']) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 340px) {
+  .spec-filters select {
+    font-size: 12px;
   }
 }
 

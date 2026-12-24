@@ -260,12 +260,6 @@ textarea.input {
   resize: vertical;
   min-height: 112px;
 }
-select.input {
-  padding-right: 24px;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .inline {
   display: flex;
   position: relative;

@@ -608,7 +608,7 @@ export default function Explorer({
             <label>
               <SlidersHorizontal size={15} />
               <span>{price ? n.price[price as keyof typeof n.price] : t('Pricing', '价格', '料金')}</span>
-              <ChevronDown size={13} />
+              <ChevronDown size={16} aria-hidden />
               <select
                 aria-label={t('Pricing', '价格', '料金')}
                 value={price}
@@ -638,7 +638,7 @@ export default function Explorer({
                           ? ranks
                           : 'A – Z'}
                 </span>
-                <ChevronDown size={14} />
+                <ChevronDown size={16} aria-hidden />
                 <select
                   value={sort}
                   onChange={(e) => update({ sort: e.target.value as Order })}
@@ -686,7 +686,6 @@ export default function Explorer({
                   </option>
                 ))}
               </select>
-              <ChevronDown aria-hidden size={15} />
             </label>
           ))}
           {active && (

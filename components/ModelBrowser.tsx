@@ -297,7 +297,6 @@ export default function ModelBrowser({ lang, kind, rows, counts, t, title, initi
                 </option>
               ))}
             </select>
-            <ChevronDown size={15} aria-hidden />
           </label>
           <label>
             <select
@@ -310,7 +309,6 @@ export default function ModelBrowser({ lang, kind, rows, counts, t, title, initi
               <option value="code">{t.hasCode}</option>
               <option value="weights">{t.hasWeights}</option>
             </select>
-            <ChevronDown size={15} aria-hidden />
           </label>
           <label>
             <ArrowDownWideNarrow size={15} aria-hidden />
@@ -323,7 +321,6 @@ export default function ModelBrowser({ lang, kind, rows, counts, t, title, initi
               <option value="">{t.popular}</option>
               <option value="latest">{t.recent}</option>
             </select>
-            <ChevronDown size={15} aria-hidden />
           </label>
         </div>
       </div>

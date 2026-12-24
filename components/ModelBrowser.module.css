@@ -196,10 +196,9 @@
   position: relative;
 }
 .selectors select {
-  cursor: pointer;
-  appearance: none;
-  background: transparent;
-  padding: 8px 30px 8px 12px;
+  background-color: transparent;
+  padding-block: 8px;
+  padding-left: 12px;
   border: 0;
   line-height: 1.5;
   min-width: 0;
@@ -208,7 +207,6 @@
   border-radius: 10px;
   field-sizing: content;
   min-height: 38px;
-  text-overflow: ellipsis;
 }
 .selectors option {
   color: var(--ink);
@@ -216,12 +214,10 @@
 }
 .selectors svg {
   position: absolute;
-  right: 9px;
-  pointer-events: none;
-}
-.selectors svg:first-child {
   left: 11px;
-  right: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .selectors svg + select {
   padding-left: 33px;
@@ -594,15 +590,15 @@
   .selectors label {
     min-width: 0;
   }
-  .selectors svg:first-child {
+  .selectors svg {
     display: none;
   }
   .selectors label select {
-    padding: 8px 21px 8px 9px;
+    --select-size: 14px;
+    --select-inset: 7px;
+    --select-gap: 5px;
+    padding-left: 9px;
     font-size: 13px;
-  }
-  .selectors svg {
-    right: 6px;
   }
   .tools {
     gap: 9px;
@@ -632,6 +628,12 @@
   }
   :global(html[lang='ru']) .tabs a {
     font-size: 11px;
+  }
+}
+@media (max-width: 440px) {
+  :global(html[lang='ja']) .selectors,
+  :global(html[lang='es']) .selectors {
+    grid-template-columns: 0.9fr 1fr 1.15fr;
   }
 }
 @media (max-width: 400px) {
