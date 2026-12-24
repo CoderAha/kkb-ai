@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ChevronRight, GitCompareArrows } from 'lucide-react'
 import { relatedTools } from '@/lib/search'
 import { names, site, tr, repo } from '@/lib/ui'
-import { locale, meta, tools, Schema, itemlist } from '@/lib/seo'
+import { locale, meta, tools, Schema, itemlist, contentDate, editorialDate } from '@/lib/seo'
 import { categories } from '@/lib/types'
 import { guides } from '@/lib/guides'
 import Explorer, { Card, Mark, DetailButtons } from '@/components/Explorer'
@@ -64,7 +64,7 @@ async function resolve(params: Props['params']) {
       title: tool.name,
       path,
       l,
-      summary: tool.copy[l].tagline + ' ' + tool.copy[l].description.slice(0, 100),
+      summary: tool.copy[l].tagline + ' ' + tool.copy[l].description,
     }
   }
   notFound()
@@ -80,6 +80,7 @@ export async function generateMetadata({ params }: Props) {
     d.summary,
     true,
     !!d.guide,
+    d.tool ? (d.tool.updatedAt ?? editorialDate) : contentDate(d.subset ?? []),
   )
 }
 export default async function Page({ params }: Props) {
@@ -118,7 +119,10 @@ export default async function Page({ params }: Props) {
     : g
       ? {
           '@type': 'Article',
+          name: title,
           headline: title,
+          datePublished: editorialDate,
+          dateModified: editorialDate,
           description: summary,
           author: { '@id': site + '/#publisher' },
           image: site + '/share.png',
@@ -128,6 +132,7 @@ export default async function Page({ params }: Props) {
           '@type': 'CollectionPage',
           name: title,
           description: summary,
+          dateModified: contentDate(subset || []),
           mainEntity: itemlist(l, subset || []),
         }
   return (

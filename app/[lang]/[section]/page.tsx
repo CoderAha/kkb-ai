@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { names, tr, wide, studio } from '@/lib/ui'
 import type { Lang } from '@/lib/types'
-import { locale, meta, tools, Schema, itemlist } from '@/lib/seo'
+import { locale, meta, tools, Schema, itemlist, contentDate } from '@/lib/seo'
 import { guides } from '@/lib/guides'
 import Studio from '@/components/Studio'
 import { Policy } from '@/components/Content'
@@ -72,6 +72,8 @@ export async function generateMetadata({ params }: Props) {
     names(l)[s],
     desc(l, s),
     s === 'submit' || wide.some((k) => k === s && k !== 'compare'),
+    false,
+    s === 'categories' || s === 'rankings' ? contentDate(await tools()) : undefined,
   )
 }
 export default async function Page({ params, searchParams }: Props) {

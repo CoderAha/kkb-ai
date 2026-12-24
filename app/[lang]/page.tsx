@@ -1,5 +1,5 @@
 import { names, tr } from '@/lib/ui'
-import { meta, locale, tools, Schema, itemlist } from '@/lib/seo'
+import { meta, locale, tools, Schema, itemlist, contentDate } from '@/lib/seo'
 import Explorer from '@/components/Explorer'
 export const dynamic = 'force-dynamic'
 type Props = {
@@ -24,6 +24,8 @@ export async function generateMetadata({ params, searchParams }: Props) {
       ),
       names(l).summary,
       !(await searchParams).q,
+      false,
+      contentDate(await tools()),
     ),
   }
 }
@@ -38,6 +40,7 @@ export default async function Page({ params, searchParams }: Props) {
         data={{
           '@type': 'CollectionPage',
           name: names(lang).title,
+          dateModified: contentDate(all),
           description: names(lang).summary,
           mainEntity: itemlist(
             lang,

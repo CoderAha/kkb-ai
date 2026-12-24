@@ -10,22 +10,66 @@ export function locale(s: string) {
   return s as Lang
 }
 export const iso = { zh: 'zh-Hans', en: 'en', ja: 'ja' }
+// Publication date of the bundled directory and guides, in the editorial timezone.
+// Bump for a content release, never for an unrelated build or a page request.
+export const editorialDate = '2026-12-24'
+export function contentDate(rows: readonly Pick<Tool, 'updatedAt'>[]): string {
+  const latest = rows.reduce(
+    (time, { updatedAt }) => {
+      const update = Date.parse(updatedAt ?? '')
+      return update > time ? update : time
+    },
+    Date.parse(editorialDate + 'T00:00:00+08:00'),
+  )
+  return latest === Date.parse(editorialDate + 'T00:00:00+08:00')
+    ? editorialDate
+    : new Date(latest).toISOString()
+}
+
+function searchTitle(title: string) {
+  const suffix = ' | KKB.ai'
+  const length = (s: string) => new TextEncoder().encode(s).length
+  if (length(title + suffix) <= 64) return title + suffix
+  const name = title.split(' – ')[0]
+  if (length(name + suffix) <= 64) return name + suffix
+  let short = ''
+  for (const { segment } of new Intl.Segmenter(undefined, {
+    granularity: 'grapheme',
+  }).segment(name)) {
+    if (length(short + segment + '…' + suffix) > 64) break
+    short += segment
+  }
+  return short.trimEnd() + '…' + suffix
+}
+
+function searchDescription(text: string) {
+  const chars = Array.from(text.trim())
+  if (chars.length <= 200) return chars.join('')
+  const leading = chars.slice(0, 199).join('')
+  const sentence = leading.match(/^.*(?:[。！？]|[.!?](?=\s))/u)?.[0]
+  if (sentence && sentence.length >= 60) return sentence
+  return leading.replace(/\s+[^\s]{0,18}$/u, '').trimEnd() + '…'
+}
+
 export function meta(
   l: Lang,
   path: string,
   title: string,
-  description: string,
+  summary: string,
   index = true,
   article = false,
+  updated = editorialDate,
 ): Metadata {
   const url = site + '/' + l + path,
-    clean = title + ' | KKB.ai',
+    clean = searchTitle(title),
+    description = searchDescription(summary),
     image = site + '/share.png'
   return {
     metadataBase: new URL(site),
     title: clean,
     description,
     applicationName: 'KKB.ai',
+    ...(index ? { other: { dateUpdate: updated } } : {}),
     alternates: {
       canonical: url,
       languages: {

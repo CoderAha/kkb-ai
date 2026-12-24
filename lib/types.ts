@@ -24,6 +24,8 @@ export type Tool = {
   tags: string[]
   copy: Record<Lang, Copy>
   createdAt?: string
+  updatedAt?: string
+  publishedAt?: string
   featured?: boolean
   views?: number
   clicks?: number
