@@ -20,6 +20,7 @@ import {
 import { type Key } from './StudioText'
 import { LoginGate, StudioSubmission } from './StudioSubmission'
 import { StudioDashboard } from './StudioDashboard'
+import { SignupCaptcha } from './SignupCaptcha'
 import s from './Studio.module.css'
 
 type Route = {
@@ -144,6 +145,8 @@ function Auth({ route }: { route: Route }) {
   const { busy, error, run, setError } = useAction()
   const [status, setStatus] = useState<'verified' | 'changed' | 'resetSent' | 'verifySent' | null>(null)
   const [email, setEmail] = useState('')
+  const [captchaId, setCaptchaId] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const section = route.section
   const registering = section === 'register',
     login = section === 'login',
@@ -188,6 +191,7 @@ function Auth({ route }: { route: Route }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (registering && !captchaId) return
     const form = new FormData(event.currentTarget)
     const password = String(form.get(login ? 'currentPassword' : 'password') || '')
     if ((registering || (reset && !forgot)) && password !== form.get('confirmPassword')) {
@@ -197,10 +201,21 @@ function Auth({ route }: { route: Route }) {
     void run(async () => {
       const address = email.trim()
       if (login || registering) {
+        const captchaFields = registering
+          ? { captchaId, captchaCode: String(form.get('captchaCode') || '').toUpperCase() }
+          : {}
         const result = await api<{ user: User | null; needsVerification?: boolean }>(section, {
           email: address,
           password,
           lang,
+          ...captchaFields,
+        }).catch((reason) => {
+          // A registration attempt can consume its code even if the response was lost.
+          if (registering) {
+            setCaptchaId('')
+            setAttempt((n) => n + 1)
+          }
+          throw reason
         })
         track(registering ? 'sign_up' : 'login')
         if (result.needsVerification) {
@@ -288,6 +303,17 @@ function Auth({ route }: { route: Route }) {
           </>
         )}
         {registering && (
+          <SignupCaptcha
+            key={attempt}
+            busy={busy}
+            focusOnLoad={attempt > 0}
+            onChallenge={setCaptchaId}
+            onEdit={() => {
+              if (error === 'CAPTCHA_INVALID') setError(null)
+            }}
+          />
+        )}
+        {registering && (
           <label className={s.tick}>
             <input type="checkbox" required name="consent" />
             <span>
@@ -316,7 +342,9 @@ function Auth({ route }: { route: Route }) {
             {t('sendReset')}
           </a>
         )}
-        <SubmitButton label={button} busy={busy} full icon={<ArrowRight size={16} />} />
+        <fieldset className={s.submitAction} disabled={registering && !captchaId}>
+          <SubmitButton label={button} busy={busy} full icon={<ArrowRight size={16} />} />
+        </fieldset>
       </form>
       <div className={s.authFoot}>
         {login ? t('needAccount') : registering ? t('hasAccount') : null}

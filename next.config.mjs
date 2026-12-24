@@ -26,6 +26,7 @@ const actions = [
   'admin',
   'login',
   'register',
+  'captcha',
   'resend',
   'forgot',
   'reset',

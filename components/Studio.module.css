@@ -338,6 +338,59 @@ select.input {
 .auth h1 {
   font-size: 29px;
 }
+.submitAction {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.captchaRow {
+  display: grid;
+  grid-template-columns: clamp(132px, 47%, 168px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+}
+.captchaImage {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--soft);
+  color: var(--muted);
+}
+.captchaImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.captchaRow .input {
+  text-align: center;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 620;
+  padding-inline: 5px;
+}
+.captchaRow .input::placeholder {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 420;
+  font-size: 14px;
+}
+.captchaRow .input:disabled {
+  background: var(--soft);
+}
+.shell .captchaIssue {
+  color: var(--danger);
+}
+@media (max-width: 310px) {
+  .captchaRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .captchaImage img {
+    max-width: 180px;
+  }
+}
 .auth .intro {
   font-size: 14px;
 }

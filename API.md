@@ -12,7 +12,9 @@ Use the [shared tool and user types](lib/types.ts) and [Studio data shapes](comp
 | --- | --- | --- |
 | GET `me` | — | `{ user: User ∣ null, favorites: string[], mailConfigured: boolean }` |
 | GET `dashboard`, `admin` | Session · 登录会话 | `Data` for the authorized scope. Only `admin` may include `activity` with the last 100 moderation events (id, actor ID, action, entity ID or slug, createdAt). |
-| POST `register`, `login` | `email, password, lang` | `{ user, needsVerification? }` |
+| POST `captcha` | `{}` | `{ captchaId, image, expiresIn }`. The image is a PNG data URL. Expiry is in seconds. |
+| POST `register` | `email, password, lang, captchaId, captchaCode` | `{ user, needsVerification? }` |
+| POST `login` | `email, password, lang` | `{ user, needsVerification? }` |
 | POST `resend`, `forgot` | `email, lang` | `{ ok: true }` |
 | POST `verify` | `token` | `{ ok: true }` |
 | POST `reset` | `token, password` | `{ ok: true }` |
@@ -24,6 +26,8 @@ Use the [shared tool and user types](lib/types.ts) and [Studio data shapes](comp
 | POST `review` | `slug, revision, action, reason?` | Successful JSON |
 | POST `moderate` | `userId, blocked` | Successful JSON |
 
+- Sign-up requires a five-character, case-insensitive image challenge. Issue it from the same origin, mark the response non-cacheable, and validate it once on the server before account creation or email delivery. Return `CAPTCHA_INVALID` on failure. The demo never issues a challenge.
+- 注册使用五位图形验证码，忽略字母大小写。请由同源后端提供不可缓存的图片，在创建账号和发信前一次性校验。失效或错误返回 `CAPTCHA_INVALID`。独立演示不发起验证请求。
 - `lang` accepts `en`, `zh` or `ja`. Use `slug` and `revision` when editing. Review actions are `approve`, `retry`, `reject`, `feature`, `unfeature`, `hide` and `delete`. Rejection requires a reason.
 - Use non-2xx JSON errors with a stable `code`, such as `UNAUTHORIZED`, `FORBIDDEN` or `INVALID_INPUT`. See [localized messages](components/StudioText.ts).
 - Use host-only HttpOnly session cookies over HTTPS with appropriate SameSite settings. Accept your frontend origin explicitly. Enforce session and role checks, CSRF protection, throttling and revision checks on the server. Mark private responses `Cache-Control: private, no-store`. No API credentials belong in the frontend.
