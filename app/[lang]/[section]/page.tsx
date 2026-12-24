@@ -46,9 +46,9 @@ function desc(l: Lang, s: string) {
           '機能、料金体系、用途を比較します。',
         ),
         submit: t(
-          'Submit an AI product for free editorial review and multilingual discovery.',
-          '免费投递 AI 作品，人工审核通过后多语言发布。',
-          'AI 製品を無料で投稿。審査後に多言語で紹介します。',
+          'Submit AI and non-AI products for free review and publication in ten languages.',
+          '免费投递 AI 和非 AI 产品，人工审核通过后用十种语言发布。',
+          'AI の有無を問わず無料で投稿。審査後に 10 言語で紹介します。',
         ),
         privacy: t(
           'How KKB.ai handles accounts, tool submissions and analytics.',
@@ -57,7 +57,7 @@ function desc(l: Lang, s: string) {
         ),
         terms: t(
           'Guidelines for browsing and publishing tools on KKB.ai.',
-          '浏览与发布 AI 产品的使用规则。',
+          '浏览与发布产品的使用规则。',
           '掲載と利用のルール。',
         ),
       } as Record<string, string>

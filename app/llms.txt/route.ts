@@ -44,7 +44,17 @@ export async function GET(req: Request) {
       '/llms-full.txt?lang=' +
       lang +
       ')',
-    '- [JSON · ' + tools.length + ' ' + t('tools', '款工具', '件のツール') + '](' + site + '/tools.json)',
+    '- [JSON · ' +
+      tools.length +
+      ' ' +
+      (lang === 'ru'
+        ? ({ one: 'инструмент', few: 'инструмента' } as Record<string, string>)[
+            new Intl.PluralRules('ru').select(tools.length)
+          ] || 'инструментов'
+        : t('tools', '款工具', '件のツール')) +
+      '](' +
+      site +
+      '/tools.json)',
     '- [RSS](' + site + '/feed.xml' + (lang === 'en' ? '' : '?lang=' + lang) + ')',
     '- [Sitemap](' + site + '/sitemap.xml)',
     '',

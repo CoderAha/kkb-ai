@@ -1403,3 +1403,46 @@ small {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.languages {
+  min-width: 184px;
+  max-height: min(520px, calc(100dvh - 102px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.languages button {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.languages button[aria-current] {
+  background: var(--soft);
+  font-weight: 650;
+}
+.languages button svg {
+  margin-left: auto;
+}
+.languages button span:first-child {
+  font-size: 17px;
+}
+@media (max-width: 560px) {
+  .consent {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .consent span {
+    flex-basis: 100%;
+  }
+  body:has(.consent) {
+    padding-bottom: 156px;
+  }
+}
+
+@media (max-width: 460px) {
+  .popover.languages {
+    position: fixed;
+    top: 62px;
+    right: 12px;
+  }
+}

@@ -4,6 +4,7 @@ import {
   BookmarkMinus,
   ChartNoAxesCombined,
   Clock3,
+  Network,
   Download,
   Eye,
   History,
@@ -24,6 +25,7 @@ import { categories } from '@/lib/types'
 import {
   api,
   dateStr,
+  downloadCSV,
   Failure,
   Load,
   Logo,
@@ -43,10 +45,11 @@ import {
 } from './StudioCommon'
 import { LoginGate } from './StudioSubmission'
 import { StudioRow } from './StudioRow'
+import { ChannelReport, SignupSource, useSignupFilters } from './StudioChannels'
 import { errorKey, type Key } from './StudioText'
 import s from './Studio.module.css'
 
-type Tab = 'dashboard' | 'audit' | 'all' | 'stats' | 'users' | 'activity' | 'saved' | 'settings'
+type Tab = 'dashboard' | 'audit' | 'all' | 'stats' | 'channels' | 'users' | 'activity' | 'saved' | 'settings'
 const memberMenu: Array<[Tab, LucideIcon]> = [
   ['dashboard', LayoutGrid],
   ['stats', ChartNoAxesCombined],
@@ -57,6 +60,7 @@ const adminMenu: Array<[Tab, LucideIcon]> = [
   ['audit', ListChecks],
   ['all', LayoutGrid],
   ['stats', ChartNoAxesCombined],
+  ['channels', Network],
   ['users', Users],
   ['activity', History],
 ]
@@ -108,10 +112,10 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
     })
   }
   if (failed === 'UNAUTHORIZED') return <LoginGate />
-  if (failed === 'FORBIDDEN')
+  if (failed === 'FORBIDDEN' || (admin && data && data.user.role !== 'admin'))
     return (
       <div className={s.auth}>
-        <Failure error={failed} />
+        <Failure error="FORBIDDEN" />
         <a className={s.button} href={href('dashboard')}>
           {t('userDashboard')}
         </a>
@@ -201,7 +205,10 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
         {current === 'settings' && <Account data={data} />}
         {current === 'stats' && <Analytics data={data} />}
         {admin && canAdmin && current === 'activity' && <ActivityLog data={data} />}
-        {current === 'users' && <UserList users={data.users || []} afterUpdate={afterUpdate} />}
+        {admin && canAdmin && current === 'channels' && <ChannelReport rows={data.channels || []} />}
+        {admin && canAdmin && current === 'users' && (
+          <UserList users={data.users || []} afterUpdate={afterUpdate} />
+        )}
         {current === 'saved' && <Saved data={data} afterUpdate={afterUpdate} />}
         {(current === 'dashboard' || current === 'all' || current === 'audit') && (
           <ToolList
@@ -609,7 +616,17 @@ function UserList({ users, afterUpdate }: { users: Member[]; afterUpdate: () => 
   const [confirm, setConfirm] = useState<string | null>(null)
   const [limit, setLimit] = useState(20)
   const { error, busy, run } = useAction()
-  const results = users.filter((user) => user.email.toLowerCase().includes(query.trim().toLowerCase()))
+  const joined = new Intl.DateTimeFormat(lang, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+  const { filtered, controls, reset } = useSignupFilters(users, () => {
+    setLimit(20)
+    setConfirm(null)
+  })
+  const results = filtered.filter((user) => user.email.toLowerCase().includes(query.trim().toLowerCase()))
   function moderate(user: Member) {
     if (!user.blocked && confirm !== user.id) {
       setConfirm(user.id)
@@ -629,15 +646,28 @@ function UserList({ users, afterUpdate }: { users: Member[]; afterUpdate: () => 
           {results.length} / {users.length}
         </small>
       </div>
+      {controls}
       <Failure error={error} />
-      {!results.length && <Empty title="noResults" icon={Users} />}
+      {!results.length && (
+        <Empty title="noResults" icon={Users}>
+          <button
+            className={s.button}
+            onClick={() => {
+              setQuery('')
+              reset()
+            }}
+          >
+            {t('clear')}
+          </button>
+        </Empty>
+      )}
       {results.slice(0, limit).map((user) => (
         <section key={user.id} className={s.row}>
           <div className={s.between}>
             <div>
               <strong>{user.email}</strong>
               <div>
-                <time dateTime={user.createdAt}>{dateStr(user.createdAt, lang)}</time>
+                <time dateTime={user.createdAt}>{joined.format(new Date(user.createdAt))} · UTC</time>
               </div>
             </div>
             <div className={s.chips}>
@@ -652,6 +682,7 @@ function UserList({ users, afterUpdate }: { users: Member[]; afterUpdate: () => 
               )}
             </div>
           </div>
+          {user.role !== 'admin' && <SignupSource attribution={user.attribution} />}
           {confirm === user.id && (
             <div className={s.actions}>
               <strong>{t('confirmBlock')}</strong>
@@ -674,14 +705,6 @@ function UserList({ users, afterUpdate }: { users: Member[]; afterUpdate: () => 
   )
 }
 
-function csvField(value: string | number) {
-  // Quote separators, strip embedded newlines and neutralize spreadsheet formulas,
-  // even when their operators follow whitespace or use full-width characters.
-  const raw = String(value).replace(/[\u0000-\u001f\u007f]/g, ' ')
-  const unsafe = /^[\s\p{Cf}]*[=+@-]/u.test(raw.normalize('NFKC'))
-  return '"' + (unsafe ? "'" : '') + raw.replace(/"/g, '""') + '"'
-}
-
 function downloadReport(points: Daily[], name: string, slug: string, headers: string[]) {
   const rows = points.map(({ date, views, clicks }) => [
     date,
@@ -691,22 +714,7 @@ function downloadReport(points: Daily[], name: string, slug: string, headers: st
     clicks,
     views ? ratio(views, clicks) : '',
   ])
-  const csv = [headers, ...rows].map((row) => row.map(csvField).join(',')).join('\r\n') + '\r\n'
-  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download =
-    'kkb-' +
-    slug.replace(/[^a-z0-9_-]/gi, '-') +
-    '-' +
-    points[0].date +
-    '-' +
-    points[points.length - 1].date +
-    '-UTC.csv'
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 30000)
+  downloadCSV(slug + '-' + points[0].date + '-' + points[points.length - 1].date, headers, rows)
 }
 
 function TrafficChart({ points }: { points: Daily[] }) {

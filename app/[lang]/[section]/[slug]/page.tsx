@@ -31,10 +31,9 @@ async function resolve(params: Props['params']) {
   if (section === 'categories') {
     const cat = categories.find((k) => k === slug)
     if (!cat) notFound()
-    const title = t(
-      'AI tools for ' + n.cat[cat].toLowerCase(),
-      'AI ' + n.cat[cat] + '工具',
-      n.cat[cat] + '向け AI ツール',
+    const title = t('{category} tools', '{category}工具', '{category}向けツール').replace(
+      '{category}',
+      n.cat[cat],
     )
     const subset = (await tools()).filter((p) => p.category === cat),
       eg = subset
@@ -49,10 +48,10 @@ async function resolve(params: Props['params']) {
       l,
       subset,
       summary: t(
-        'Compare ' + eg + ' and other tools by use case and price.',
-        '按使用场景与价格比较 ' + eg + ' 等工具。',
-        eg + ' などを用途と価格で比較。',
-      ),
+        'Compare {tools} and other tools by use case and price.',
+        '按使用场景与价格比较 {tools} 等工具。',
+        '{tools} などを用途と価格で比較。',
+      ).replace('{tools}', () => eg),
     }
   }
   if (section === 'tools') {
@@ -230,7 +229,10 @@ export default async function Page({ params }: Props) {
             <h2>
               {g
                 ? t('Tools in this guide', '本篇用到的工具', '使用したツール')
-                : t('Tools related to ' + p?.name, p?.name + ' 的同类工具', p?.name + ' の関連ツール')}
+                : t('Tools related to {name}', '{name} 的同类工具', '{name} の関連ツール').replace(
+                    '{name}',
+                    () => p?.name || '',
+                  )}
             </h2>
             {p && (
               <Link

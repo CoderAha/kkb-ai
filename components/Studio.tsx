@@ -44,7 +44,7 @@ function readRoute(lang: Lang, section: Section): Route {
     const target = new URL(path, current.origin)
     if (
       target.origin === current.origin &&
-      !/^\/(?:en|zh|ja)\/(?:login|register|reset|verify)(?:\/|$)/.test(target.pathname)
+      !/^\/[^/]+\/(?:login|register|reset|verify)(?:\/|$)/.test(target.pathname)
     ) {
       next = target.pathname + target.search
     }
@@ -63,6 +63,13 @@ function readRoute(lang: Lang, section: Section): Route {
 export default function Studio({ lang, section }: { lang: Lang; section: Section }) {
   if (process.env.NEXT_PUBLIC_KKB_HAS_API === '1') return <StudioClient lang={lang} section={section} />
   const text = {
+    'zh-tw': ['工作台預覽', '需要連接 API 才能登入和投稿。', '瀏覽工具'],
+    ko: ['미리보기', '로그인 및 제출에는 API 연결이 필요합니다.', '도구 탐색'],
+    fr: ['Aperçu', 'La connexion et les envois nécessitent une API.', 'Voir les outils'],
+    de: ['Vorschau', 'Anmeldung und Einreichungen erfordern eine API.', 'Tools ansehen'],
+    ru: ['Предпросмотр', 'Для входа и публикации требуется API.', 'Каталог'],
+    es: ['Vista previa', 'Iniciar sesión y enviar productos requiere una API.', 'Ver herramientas'],
+    pt: ['Prévia', 'Para entrar e enviar produtos, conecte uma API.', 'Ver ferramentas'],
     en: [
       'Studio preview',
       'Accounts and submissions require a connected API. Explore the public directory or visit the live service.',
@@ -317,7 +324,7 @@ function Auth({ route }: { route: Route }) {
           <label className={s.tick}>
             <input type="checkbox" required name="consent" />
             <span>
-              {lang !== 'ja' && t('agree') + ' '}
+              {lang !== 'ja' && lang !== 'ko' && t('agree') + ' '}
               <a href={href('terms')} className={s.link} target="_blank" rel="noopener">
                 {t('terms')}
               </a>
@@ -326,6 +333,7 @@ function Auth({ route }: { route: Route }) {
                 {t('privacy')}
               </a>
               {lang === 'ja' && 'に' + t('agree')}
+              {lang === 'ko' && '에 ' + t('agree')}
             </span>
           </label>
         )}

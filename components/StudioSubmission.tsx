@@ -30,12 +30,12 @@ export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
       <div className={s.pitch}>
         <section className={s.stack}>
           <img src="/mark.svg" width="60" height="60" alt="" />
-          <h1>{tt('Submit your AI tool for free', '免费投递你的 AI 作品', 'AI ツールを無料で掲載申請')}</h1>
+          <h1>{tt('Submit your product for free', '免费投递你的产品', '製品の掲載を無料で申請')}</h1>
           <p className={s.intro}>
             {tt(
-              'Tell us who your tool helps and what they can do with it. We review each submission individually. No backlink or badge required.',
-              '说清楚你的产品能帮谁完成什么事。每份投稿都会单独审核，无需交换链接或在官网添加徽章。',
-              '誰のどんな作業に役立つかを教えてください。編集部が一件ずつ審査します。相互リンクやバッジは不要です。',
+              'We welcome AI and non-AI products. Tell us who your product helps and how. We review each submission individually. No backlink or badge required.',
+              'AI 和非 AI 产品都欢迎。请说明产品能帮谁完成什么事。每份投稿都会单独审核，无需交换链接或在官网添加徽章。',
+              'AI の有無は問いません。誰のどんな作業に役立つかを教えてください。編集部が一件ずつ審査します。相互リンクやバッジは不要です。',
             )}
           </p>
           <ol>
@@ -55,9 +55,9 @@ export function LoginGate({ forSubmit = false }: { forSubmit?: boolean }) {
             </li>
             <li>
               {tt(
-                'After approval we translate the listing for English, Chinese and Japanese readers. Track views, saves and website clicks in your dashboard.',
-                '过审后，系统会把介绍翻译成另外两种语言，用中、英、日三语发布。工作台可查看浏览、收藏和官网点击。',
-                '審査に通ると紹介文を翻訳し、日本語・英語・中国語で公開します。管理画面で閲覧数、保存数、公式サイトへのクリック数を確認できます。',
+                'Approved listings are translated for publication in ten languages. Track views, saves and website clicks in your dashboard.',
+                '审核通过后，产品介绍会翻译并以十种语言发布。工作台可查看浏览、收藏和官网点击。',
+                '審査に通ると紹介文を翻訳し、10 言語で公開します。管理画面で閲覧数、保存数、公式サイトへのクリック数を確認できます。',
               )}
             </li>
           </ol>

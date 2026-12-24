@@ -9,7 +9,8 @@ export function locale(s: string) {
   if (!langs.includes(s as Lang)) notFound()
   return s as Lang
 }
-export const iso = { zh: 'zh-Hans', en: 'en', ja: 'ja' }
+import { localeTag, variants } from './discovery'
+export const iso = localeTag
 // Publication date of the bundled directory and guides, in the editorial timezone.
 // Bump for a content release, never for an unrelated build or a page request.
 export const editorialDate = '2026-12-24'
@@ -72,12 +73,7 @@ export function meta(
     ...(index ? { other: { dateUpdate: updated } } : {}),
     alternates: {
       canonical: url,
-      languages: {
-        en: site + '/en' + path,
-        'zh-Hans': site + '/zh' + path,
-        ja: site + '/ja' + path,
-        'x-default': site + '/en' + path,
-      },
+      languages: variants(path),
       types: { 'application/rss+xml': site + '/feed.xml?lang=' + l },
     },
     robots: {
@@ -96,7 +92,18 @@ export function meta(
       title: clean,
       url,
       description,
-      locale: { en: 'en_US', ja: 'ja_JP', zh: 'zh_CN' }[l],
+      locale: {
+        en: 'en_US',
+        ja: 'ja_JP',
+        zh: 'zh_CN',
+        'zh-tw': 'zh_TW',
+        ko: 'ko_KR',
+        fr: 'fr_FR',
+        de: 'de_DE',
+        ru: 'ru_RU',
+        es: 'es_ES',
+        pt: 'pt_BR',
+      }[l],
       images: [{ url: image, width: 1200, height: 630, alt: 'KKB.ai' }],
     },
     twitter: {

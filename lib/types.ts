@@ -1,4 +1,4 @@
-export const langs = ['en', 'zh', 'ja'] as const
+export const langs = ['en', 'zh', 'zh-tw', 'ko', 'ja', 'fr', 'de', 'ru', 'es', 'pt'] as const
 export type Lang = (typeof langs)[number]
 export const categories = [
   'writing',

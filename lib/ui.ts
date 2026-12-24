@@ -1,9 +1,33 @@
+import { extraText } from './locales'
 import type { Lang, Category, Price } from './types'
 export const site = process.env.NEXT_PUBLIC_KKB_SITE || 'https://kkb.ai'
 export const repo = 'https://github.com/CoderAha/kkb-ai'
 export const tr = (l: Lang) => (en: string, zh: string, ja: string) =>
-  l === 'zh' ? zh : l === 'ja' ? ja : en
-export const langLabel = { en: 'English', zh: '简体中文', ja: '日本語' }
+  l === 'zh' ? zh : l === 'ja' ? ja : (extraText[l]?.[en] ?? en)
+export const langLabel: Record<Lang, string> = {
+  en: 'English',
+  zh: '简体中文',
+  'zh-tw': '繁體中文',
+  ko: '한국어',
+  ja: '日本語',
+  fr: 'Français',
+  de: 'Deutsch',
+  ru: 'Русский',
+  es: 'Español',
+  pt: 'Português',
+}
+export const langFlag: Record<Lang, string> = {
+  en: '🇺🇸',
+  zh: '🇨🇳',
+  'zh-tw': '🇭🇰',
+  ko: '🇰🇷',
+  ja: '🇯🇵',
+  fr: '🇫🇷',
+  de: '🇩🇪',
+  ru: '🇷🇺',
+  es: '🇪🇸',
+  pt: '🇧🇷',
+}
 export function names(l: Lang) {
   const t = tr(l)
   const cat: Record<Category, string> = {
@@ -41,11 +65,11 @@ export function names(l: Lang) {
     about: t('About KKB', '关于 KKB', 'KKB について'),
     privacy: t('Privacy', '隐私政策', 'プライバシー'),
     terms: t('Terms', '使用条款', '利用規約'),
-    title: t('AI tools for your next idea', '给下一个灵感，找个好工具', '次のひらめきに、AI を。'),
+    title: t('Tools for your next idea', '给下一个灵感，找个好工具', '次のひらめきに、便利なツールを。'),
     summary: t(
-      'Find and compare AI tools for writing, design, research, coding, video and more. Browse by task, check pricing, and save your favorites.',
-      '按任务发现好用的 AI 工具，比较功能、定价和使用限制。涵盖视频、设计、开发、写作等场景，支持收藏和投稿。',
-      '仕事に合う AI ツールを見つけて、機能や料金を比較。動画・デザイン・開発・文章作成など、目的別に探して保存できます。',
+      'Compare AI and non-AI products for writing, design, research, coding and video. Check pricing, save favorites or submit your product for free.',
+      '按用途发现工具，比较功能和定价。收录写作、设计、研究、编程、视频等产品，AI 和非 AI 产品均可免费投稿。',
+      '文章作成・デザイン・調査・開発・動画などのツールを探して料金を比較。AI の有無を問わず無料で投稿できます。',
     ),
   }
 }

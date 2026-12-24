@@ -2,7 +2,18 @@ import { getTools } from './server/public'
 import { langs, type Lang, type Tool } from './types'
 import { site } from './ui'
 
-export const localeTag: Record<Lang, string> = { en: 'en', zh: 'zh-Hans', ja: 'ja' }
+export const localeTag: Record<Lang, string> = {
+  en: 'en',
+  zh: 'zh-Hans',
+  'zh-tw': 'zh-Hant',
+  ko: 'ko',
+  ja: 'ja',
+  fr: 'fr',
+  de: 'de',
+  ru: 'ru',
+  es: 'es',
+  pt: 'pt-BR',
+}
 export const localURL = (lang: Lang, suffix = '') => site + '/' + lang + suffix
 export const toolURL = (lang: Lang, slug: string) => localURL(lang, '/tools/' + encodeURIComponent(slug))
 export const guideURL = (lang: Lang, slug: string) => localURL(lang, '/guides/' + encodeURIComponent(slug))

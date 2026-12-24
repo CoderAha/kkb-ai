@@ -9,19 +9,11 @@ type Props = {
 export async function generateMetadata({ params, searchParams }: Props) {
   const l = locale((await params).lang)
   return {
-    keywords: {
-      zh: ['AI 工具导航', 'AI 工具对比', 'AI 工具投稿', 'AI 使用指南'],
-      en: ['AI tools directory', 'compare AI tools', 'AI guides', 'submit an AI tool'],
-      ja: ['AI ツール一覧', 'AI ツール比較', 'AI 活用ガイド', 'AI ツール投稿'],
-    }[l],
+    keywords: [names(l).title, names(l).compare, names(l).guides, names(l).submit],
     ...meta(
       l,
       '',
-      tr(l)(
-        'AI Tools Directory – Discover & Compare AI Tools',
-        'AI 工具导航与实用指南',
-        'AI ツール検索・比較ガイド',
-      ),
+      tr(l)('AI Tools & Software Directory', 'AI 工具与实用产品导航', 'AI ツールとソフトウェアの比較'),
       names(l).summary,
       !(await searchParams).q,
       false,

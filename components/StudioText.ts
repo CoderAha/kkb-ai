@@ -1,6 +1,14 @@
+import { tr } from '@/lib/ui'
 import type { Lang } from '@/lib/types'
 
 const text = {
+  'zh-tw': ['繁體中文', '繁體中文', '繁體中文'],
+  ko: ['한국어', '한국어', '한국어'],
+  fr: ['Français', 'Français', 'Français'],
+  de: ['Deutsch', 'Deutsch', 'Deutsch'],
+  ru: ['Русский', 'Русский', 'Русский'],
+  es: ['Español', 'Español', 'Español'],
+  pt: ['Português', 'Português', 'Português'],
   en: ['English', 'English', 'English'],
   zh: ['简体中文', '简体中文', '简体中文'],
   ja: ['日本語', '日本語', '日本語'],
@@ -144,6 +152,42 @@ const text = {
     '查看审核进度、作品数据和修改建议。',
     '審査状況や実績を確認し、掲載内容を編集できます。',
   ],
+  channels: ['Traffic sources', '渠道统计', '流入元'],
+  source: ['Source', '来源', '参照元'],
+  medium: ['Medium', '媒介', 'メディア'],
+  campaign: ['Campaign', '活动', 'キャンペーン'],
+  signupSource: ['Signup source', '注册来源', '登録時の流入元'],
+  allSources: ['All sources', '全部来源', 'すべての参照元'],
+  sourceDirect: ['Direct or no referrer', '直接访问或无引荐', '直接訪問・参照元なし'],
+  sourceUnknown: ['Not recorded', '未记录', '記録なし'],
+  mediumReferral: ['Referral', '引荐', '参照リンク'],
+  visits: ['Visits', '访问次数', '訪問数'],
+  registrations: ['Signups', '注册人数', '登録数'],
+  submissions: ['Submissions', '投稿数', '投稿数'],
+  rangeLabel: ['Date range (UTC)', '日期范围（UTC）', '期間（UTC）'],
+  signupPeriod: ['Signup date (UTC)', '注册日期（UTC）', '登録日（UTC）'],
+  rangeAll: ['All time', '全部时间', '全期間'],
+  rangeToday: ['Today', '今天', '今日'],
+  rangeWeek: ['Last 7 days', '近 7 天', '過去 7 日間'],
+  rangeMonth: ['Last 30 days', '近 30 天', '過去 30 日間'],
+  groupBySource: ['By source', '按来源汇总', '参照元別'],
+  groupByCampaign: ['Medium and campaign', '媒介与活动明细', 'メディア・キャンペーン別'],
+  channelReport: [
+    'Daily data by source, medium and campaign',
+    '导出当前时段按来源、媒介和活动拆分的每日明细',
+    '選択期間の参照元、メディア、キャンペーン別の日次データを出力',
+  ],
+  channelAccounts: ['View these signups', '查看相关注册用户', '該当する登録者を表示'],
+  channelCounting: [
+    'Visits are counted after consent. A new session starts after 30 minutes of inactivity. Signups use the source of that session. Verified accounts count on their signup date. Submissions use the author’s signup source and the submission date. Admin accounts and edits are excluded.',
+    '仅统计同意后的访问。30 分钟无活动后再次访问计为新会话。注册归到当次会话的来源，验证人数按注册日统计。投稿按作者注册来源和实际投稿日统计。管理员账号和作品编辑不计入。',
+    '同意後の訪問のみ集計します。操作のない状態が 30 分続くと、次の訪問は新しいセッションとなります。登録はその時の流入元に、認証済みの人数は登録日に集計します。投稿は登録時の流入元と投稿日に基づきます。管理者と編集は除外します。',
+  ],
+  channelUnknown: [
+    'Not recorded includes older accounts and visitors who did not opt in. Direct visits have no referrer.',
+    '「未记录」包括历史账号和未同意统计的用户。「直接访问或无引荐」表示该次访问未提供来源。',
+    '「記録なし」には過去の登録や計測に同意しなかった場合が含まれます。「直接訪問・参照元なし」は参照元情報がない訪問です。',
+  ],
   activity: ['Activity log', '操作日志', '操作履歴'],
   recentChanges: [
     'The 100 most recent moderation and account actions · UTC',
@@ -250,9 +294,9 @@ const text = {
     '紹介コードのない公式ページの URL を指定してください。',
   ],
   ruleLang: [
-    'Write in one language. Approved listings are queued for translation.',
-    '请用一种语言填写，审核通过后会安排翻译。',
-    '選択した言語で入力してください。承認後に翻訳処理を行います。',
+    'AI and non-AI products are welcome. Write in one language. We translate approved listings.',
+    'AI 和非 AI 产品都欢迎。请用一种语言填写，审核通过后会安排翻译。',
+    'AI の有無は問いません。選択した言語で入力してください。承認後に翻訳します。',
   ],
   ruleCopy: [
     'Use an original description. Include pricing limits that users should know.',
@@ -437,8 +481,8 @@ const text = {
 } satisfies Record<string, [string, string, string]>
 export type Key = keyof typeof text
 export function translate(lang: Lang) {
-  const index = { en: 0, zh: 1, ja: 2 }[lang]
-  return (key: Key) => text[key][index]
+  const t = tr(lang)
+  return (key: Key) => t(...text[key])
 }
 export function errorKey(code: unknown): Key {
   return typeof code === 'string' && /^[A-Z_]+$/.test(code) && Object.hasOwn(text, code)

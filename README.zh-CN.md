@@ -2,7 +2,7 @@
 <h1 align="center">KKB.ai Web</h1>
 <p align="center"><a href="https://kkb.ai">kkb.ai</a> · <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-这是 [KKB.ai](https://kkb.ai) 的开源前端。下载后即可浏览三语 AI 工具目录，无需账号、数据库或密钥。
+这是 [KKB.ai](https://kkb.ai) 的开源前端。下载后即可浏览十种语言的 AI 和非 AI 产品目录，无需账号、数据库或密钥。
 
 [![KKB.ai 导航站](./public/share.png)](https://kkb.ai/zh)
 
@@ -20,9 +20,9 @@ npm run dev
 ## 可以体验什么
 
 - 按名称、标签或任务搜索，按类别与定价筛选，最多同时比较三款工具。
-- 切换英文、简体中文和日文。浏览器在本机保存主题与对比列表。
+- 切换英文、简繁中文、韩文、日文、法文、德文、俄文、西班牙文和巴西葡萄牙文。浏览器在本机保存主题与对比列表。
 - 从教程进入相关工具和同类产品。目录内容随源码发布，排名同分时沿用目录顺序。
-- 检查规范网址、多语言替代链接、社交分享卡片与 JSON-LD。公开数据入口包括 `/robots.txt`、`/sitemap.xml`、`/tools.json`、`/feed.xml`、`/llms.txt` 和 `/llms-full.txt`。订阅与纯文本入口支持 `?lang=zh` 和 `?lang=ja`。
+- 检查规范网址、多语言替代链接、社交分享卡片与 JSON-LD。公开数据入口包括 `/robots.txt`、`/sitemap.xml`、`/tools.json`、`/feed.xml`、`/llms.txt` 和 `/llms-full.txt`。订阅与纯文本入口支持全部十个语言代码，例如 `?lang=zh-tw` 或 `?lang=pt`。
 
 工作台源码涵盖登录注册、作品投稿、审核与数据面板。独立版本展示访客预览，账号操作默认关闭。仓库不包含线上用户、数据库、邮件、审核、翻译服务和统计 SDK。[线上目录](https://kkb.ai) 独立维护。
 

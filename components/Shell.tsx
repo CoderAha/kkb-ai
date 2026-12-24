@@ -17,7 +17,8 @@ import {
   Check,
 } from 'lucide-react'
 import { langs, type Lang, type User } from '@/lib/types'
-import { langLabel, names, tr, repo } from '@/lib/ui'
+
+import { langFlag, langLabel, names, tr, repo } from '@/lib/ui'
 type State = {
   user: User | null
   favorites: string[]
@@ -228,23 +229,30 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
               <button
                 className="lang icon"
                 aria-expanded={menu === 'lang'}
-                aria-label="Language"
+                aria-label={t('Language', '语言', '言語')}
                 onClick={() => expand('lang')}
               >
                 <Globe />
-                <b>{lang === 'zh' ? '简' : lang.toUpperCase()}</b>
+                <b>{lang === 'zh-tw' ? '繁' : lang.toUpperCase()}</b>
                 <ChevronDown size={13} />
               </button>
               {menu === 'lang' && (
-                <div className="popover">
+                <div className="popover languages">
                   {langs.map((l) => (
                     <button
                       key={l}
+                      aria-current={l === lang ? 'true' : undefined}
                       onClick={() => {
-                        location.href = '/' + l + path.slice(home.length) + location.search + location.hash
+                        const next = new URL(location.href)
+                        next.pathname = '/' + l + path.slice(home.length)
+                        const dest = next.searchParams.get('next')
+                        if (dest?.startsWith(home + '/'))
+                          next.searchParams.set('next', '/' + l + dest.slice(home.length))
+                        location.href = next.href
                       }}
                     >
-                      {langLabel[l]}
+                      <span aria-hidden="true">{langFlag[l]}</span>
+                      <span lang={l}>{langLabel[l]}</span>
                       {l === lang && <Check size={14} />}
                     </button>
                   ))}

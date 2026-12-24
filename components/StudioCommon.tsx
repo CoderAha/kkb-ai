@@ -16,7 +16,15 @@ export type Submission = Tool & {
   updatedAt: string
   daily: Daily[]
 }
-export type Member = User & { blocked: boolean; createdAt: string }
+export type Attribution = { source: string; medium: string; campaign: string }
+export type ChannelDay = Attribution & {
+  day: string
+  visits: number
+  registrations: number
+  verified: number
+  submissions: number
+}
+export type Member = User & { blocked: boolean; createdAt: string; attribution?: Attribution | null }
 export type Activity = {
   id: string
   createdAt: string
@@ -25,6 +33,7 @@ export type Activity = {
   entity: string
 }
 export type Data = {
+  channels?: ChannelDay[]
   activity?: Activity[]
   user: User
   favorites: string[]
@@ -223,4 +232,24 @@ export function shortNumber(value: number | undefined, lang: Lang) {
 }
 export function ratio(views?: number, clicks?: number) {
   return views ? (((clicks || 0) * 100) / views).toFixed(1) + '%' : '—'
+}
+
+function csvField(value: string | number) {
+  // Quote separators, strip embedded newlines and neutralize spreadsheet formulas,
+  // even when their operators follow whitespace or use full-width characters.
+  const raw = String(value).replace(/[\u0000-\u001f\u007f]/g, ' ')
+  const unsafe = /^[\s\p{Cf}]*[=+@-]/u.test(raw.normalize('NFKC'))
+  return '"' + (unsafe ? "'" : '') + raw.replace(/"/g, '""') + '"'
+}
+
+export function downloadCSV(file: string, headers: string[], rows: Array<Array<string | number>>) {
+  const csv = [headers, ...rows].map((row) => row.map(csvField).join(',')).join('\r\n') + '\r\n'
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'kkb-' + file.replace(/[^a-z0-9_-]/gi, '-') + '-UTC.csv'
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
 }

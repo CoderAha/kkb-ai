@@ -2,7 +2,7 @@
 <h1 align="center">KKB.ai Web</h1>
 <p align="center"><a href="https://kkb.ai">kkb.ai</a> · <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-The open-source frontend of [KKB.ai](https://kkb.ai), a multilingual AI tools directory. Run a working catalog locally with no accounts, database or API keys.
+The open-source frontend of [KKB.ai](https://kkb.ai), a multilingual directory of AI and non-AI products. Run a working catalog locally with no accounts, database or API keys.
 
 [![KKB.ai directory preview](./public/share.png)](https://kkb.ai)
 
@@ -20,7 +20,7 @@ Open [localhost:3000/en](http://localhost:3000/en). Try [the Chinese guides](htt
 ## What runs locally
 
 - Search by name, tag or task. Filter by category and pricing. Compare up to three tools.
-- Switch between English, Simplified Chinese and Japanese. Your theme and comparison list stay in your browser.
+- Switch between English, Simplified and Traditional Chinese, Korean, Japanese, French, German, Russian, Spanish and Brazilian Portuguese. Your theme and comparison list stay in your browser.
 - Follow a guide, inspect related tools and open the publisher’s website. The catalog and tutorials are an editorial snapshot. Ranking ties retain catalog order.
 - Inspect canonical links, language alternates, Open Graph metadata and JSON-LD. Public discovery routes include `/robots.txt`, `/sitemap.xml`, `/tools.json`, `/feed.xml`, `/llms.txt` and `/llms-full.txt`. Pass `?lang=zh` or `?lang=ja` to the feed and text endpoints.
 

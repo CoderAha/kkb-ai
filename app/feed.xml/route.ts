@@ -1,4 +1,4 @@
-import { directory, language, localURL, machineHeaders, toolURL, xml } from '../../lib/discovery'
+import { directory, language, localeTag, localURL, machineHeaders, toolURL, xml } from '../../lib/discovery'
 import { names, site } from '../../lib/ui'
 
 export const dynamic = 'force-dynamic'
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
     '<link>' + xml(localURL(lang)) + '</link>',
     '<atom:link href="' + xml(self) + '" rel="self" type="application/rss+xml" />',
     '<description>' + xml(labels.summary) + '</description>',
-    '<language>' + (lang === 'zh' ? 'zh-cn' : lang) + '</language>',
+    '<language>' + localeTag[lang] + '</language>',
     ...items,
     '</channel>',
     '</rss>',

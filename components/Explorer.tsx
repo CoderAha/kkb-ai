@@ -407,7 +407,7 @@ export default function Explorer({
             <h1>
               {t('Find your next ', '发现好用的 ', '次に使う ')}
               <em>
-                {t('AI tool', 'AI 工具', 'AI ツール')}
+                {t('tool', '工具', 'ツール')}
                 <svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">
                   <path
                     d="M3 12Q88 -1 195 8"
@@ -422,10 +422,12 @@ export default function Explorer({
             </h1>
             <p>
               {t(
-                'Explore ' + tools.length + ' handpicked tools across ' + categories.length + ' categories.',
-                '精选 ' + tools.length + ' 款 AI 工具，涵盖 ' + categories.length + ' 个分类。',
-                categories.length + 'カテゴリーから、厳選した' + tools.length + '件を探そう。',
-              )}
+                'Explore {count} handpicked tools across {cats} categories.',
+                '精选 {count} 款工具，涵盖 {cats} 个分类。',
+                '{cats}カテゴリーから、厳選した{count}件を探そう。',
+              )
+                .replace('{count}', String(tools.length))
+                .replace('{cats}', String(categories.length))}
             </p>
             {form}
             <div className="try">
@@ -583,7 +585,7 @@ export default function Explorer({
         ) : null}
         {home && (
           <div className="endcall">
-            <h2>{t('Building an AI tool?', '你也在做 AI 工具？', 'AI ツールを開発していますか？')}</h2>
+            <h2>{t('Built a product?', '你也有产品要分享？', '製品を紹介しませんか？')}</h2>
             <Link href={'/' + lang + '/submit'} className="yellow">
               {n.submit}
               <ArrowUpRight size={16} />
