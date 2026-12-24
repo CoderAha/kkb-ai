@@ -1,3 +1,5 @@
+import { kinds } from '../../lib/models/types'
+import { modelText, heading } from '../../lib/models/text'
 import { allText } from '../../lib/all-text'
 import { weeklyText } from '../../lib/weekly-text'
 import { selections } from '../../lib/topics'
@@ -33,6 +35,10 @@ export async function GET(req: Request) {
     '- [' + weeklyText[lang].title + '](' + localURL(lang, '/weekly') + ')',
     '- [' + labels.rankings + '](' + localURL(lang, '/rankings') + ')',
     '- [' + labels.about + '](' + localURL(lang, '/about') + ')',
+    '',
+    '## [' + modelText(lang).title + '](' + localURL(lang, '/models') + ')',
+    '',
+    ...kinds.map((k) => '- [' + heading(modelText(lang), k) + '](' + localURL(lang, '/models/' + k) + ')'),
     '',
     '## ' + pickText[lang].collections,
     '',

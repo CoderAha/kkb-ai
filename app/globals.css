@@ -2040,3 +2040,42 @@ small {
     height: 44px;
   }
 }
+
+.model-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 95%;
+  margin: 16px auto 0;
+  overflow-wrap: anywhere;
+}
+.model-search svg {
+  flex: none;
+}
+.model-search:hover {
+  text-decoration: underline;
+}
+.task-shortcuts .model-shortcut {
+  gap: 7px;
+}
+.model-shortcut svg {
+  color: var(--focus);
+}
+@media (min-width: 1241px) and (max-width: 1420px) {
+  .bar {
+    width: 95%;
+    gap: 16px;
+  }
+  .head nav {
+    gap: 13px;
+    font-size: 13px;
+  }
+  .bar .actions {
+    gap: 5px;
+  }
+  .bar .submit {
+    margin-left: 6px;
+  }
+}

@@ -19,6 +19,7 @@ Open [localhost:3000/en](http://localhost:3000/en). Try [the Chinese guides](htt
 
 ## What runs locally
 
+- Explore [AI models](https://kkb.ai/en/models) for images, video and audio. Filter by task, code availability or downloadable weights. Check each model’s terms before use.
 - Explore task collections under `/en/collections` and dated listings under `/en/new`. Search by name, tag or task. Filter by category and pricing. Compare up to three tools.
 - Switch between English, Simplified and Traditional Chinese, Korean, Japanese, French, German, Russian, Spanish and Brazilian Portuguese. Your theme and comparison list stay in your browser.
 - Browse all tools at `/en/all`, use platform and offline filters or compare access limits. `/en/weekly` previews the weekly lists.

@@ -1,3 +1,4 @@
+import { modelNav } from '@/lib/models/types'
 import Link from 'next/link'
 import {
   ArrowUpRight,
@@ -12,6 +13,7 @@ import {
   PenTool,
   Shapes,
   MonitorPlay,
+  Boxes,
   History,
 } from 'lucide-react'
 import { names } from '@/lib/ui'
@@ -92,6 +94,10 @@ export function DiscoverBar({ lang, tools }: { lang: Lang; tools: Tool[] }) {
         <b>{t.new}</b>
         <MiniMarks items={latest.slice(0, 3)} />
         <ArrowRight size={15} />
+      </Link>
+      <Link className="model-shortcut" href={home + '/models'} prefetch={false}>
+        <Boxes size={18} />
+        <b>{modelNav[lang]}</b>
       </Link>
       <Link href={home + '/weekly'} prefetch={false}>
         <CalendarDays size={18} />

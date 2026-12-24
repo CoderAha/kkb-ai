@@ -3,6 +3,7 @@ import { dimensions, fields, matchesSelection, label as accessLabel } from '@/li
 import { allText } from '@/lib/all-text'
 import { SpecDetails } from '@/components/PickFacts'
 import { useRef, useState, useEffect } from 'react'
+import { modelNav } from '@/lib/models/types'
 import Link from 'next/link'
 import {
   Search,
@@ -707,6 +708,16 @@ export default function Explorer({
             <button className="minor" onClick={() => find('', true)}>
               {t('Clear filters', '清除筛选', '絞り込みを解除')}
             </button>
+            {q.trim() && (
+              <Link
+                className="model-search"
+                href={'/' + lang + '/models?q=' + encodeURIComponent(q.trim().slice(0, 100))}
+                prefetch={false}
+              >
+                <Search size={15} />
+                {modelNav[lang]} · {q}
+              </Link>
+            )}
           </div>
         ) : filtered.length > max ? (
           <button

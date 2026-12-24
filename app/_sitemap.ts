@@ -1,3 +1,4 @@
+import { modelPaths, modelUpdated } from '../lib/models/types'
 import type { MetadataRoute } from 'next'
 import { type directory, localURL, variants } from '../lib/discovery'
 import { guides } from '../lib/guides'
@@ -24,6 +25,7 @@ export default function sitemap(
   ]
   const pages: Array<{ path: string; updatedAt?: string }> = [
     ...fixed.map((path) => ({ path })),
+    ...modelPaths.map((path) => ({ path, updatedAt: modelUpdated })),
     ...selections(tools).map(({ key }) => ({ path: '/collections/' + key })),
     ...categories.map((id) => ({ path: '/categories/' + id })),
     ...guides.map((guide) => ({ path: '/guides/' + encodeURIComponent(guide.slug) })),

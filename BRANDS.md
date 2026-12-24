@@ -1,5 +1,7 @@
 # Product icons · 品牌图标
 
+Model icons come from [Lobe Icons](https://github.com/lobehub/lobe-icons) 1.107.0 ([MIT license](public/models/LICENSE.txt)). Names and trademarks belong to their owners.
+
 Product icons identify their respective publishers. A few favicons are sourced through the Google favicon cache. These marks remain with their owners. Replace or remove them if your use requires different permissions.
 
 图标仅用于识别收录的产品，部分站点图标来自 Google 的 favicon 缓存。标识归各权利人所有。再分发时请按自己的用途核实授权，必要时替换或移除。

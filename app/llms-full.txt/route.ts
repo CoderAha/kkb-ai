@@ -1,3 +1,6 @@
+import { entries } from '../../lib/models/catalog'
+import { kinds } from '../../lib/models/types'
+import { modelText, heading } from '../../lib/models/text'
 import { allText } from '../../lib/all-text'
 import { weeklyText } from '../../lib/weekly-text'
 import { selections } from '../../lib/topics'
@@ -32,6 +35,29 @@ export async function GET(req: Request) {
       ),
       '',
     )
+    const modelsText = modelText(lang)
+    lines.push('### [' + modelsText.title + '](' + localURL(lang, '/models') + ')', '', modelsText.note, '')
+    for (const kind of kinds) {
+      lines.push('#### [' + heading(modelsText, kind) + '](' + localURL(lang, '/models/' + kind) + ')', '')
+      for (const m of entries(lang, kind)) {
+        lines.push(
+          '- [' +
+            md(m.name) +
+            '](' +
+            m.site +
+            ') · ' +
+            md(m.maker) +
+            ' · ' +
+            m.date +
+            ' · ' +
+            md(m.summary) +
+            (m.repository ? ' · [GitHub](' + m.repository + ')' : '') +
+            (m.code ? ' · [' + modelsText.code + '](' + m.code + ')' : '') +
+            (m.weights ? ' · [' + modelsText.weights + '](' + m.weights + ') · ' + md(m.license || '') : ''),
+        )
+      }
+      lines.push('')
+    }
     for (const { key, entries } of selections(tools)) {
       const c = pickCopy[lang][key]
       lines.push(

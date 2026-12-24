@@ -1,5 +1,6 @@
 'use client'
 import { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react'
+import { modelNav } from '@/lib/models/types'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -181,23 +182,27 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
     es: ['Colecciones', 'Novedades'],
     pt: ['Coleções', 'Novidades'],
   }
-  const nav = (['', 'categories', 'collections', 'new', 'rankings', 'guides'] as const).map((key) => (
-    <Link
-      key={key}
-      aria-current={
-        path === home + (key ? '/' + key : '') || (key && path.startsWith(home + '/' + key + '/'))
-          ? 'page'
-          : undefined
-      }
-      href={home + (key ? '/' + key : '')}
-    >
-      {key === 'collections' || key === 'new'
-        ? (shortNav[lang]?.[key === 'new' ? 1 : 0] ?? pickText[lang][key])
-        : key
-          ? n[key]
-          : n.explore}
-    </Link>
-  ))
+  const nav = (['', 'categories', 'models', 'collections', 'new', 'rankings', 'guides'] as const).map(
+    (key) => (
+      <Link
+        key={key}
+        aria-current={
+          path === home + (key ? '/' + key : '') || (key && path.startsWith(home + '/' + key + '/'))
+            ? 'page'
+            : undefined
+        }
+        href={home + (key ? '/' + key : '')}
+      >
+        {key === 'models'
+          ? modelNav[lang]
+          : key === 'collections' || key === 'new'
+            ? (shortNav[lang]?.[key === 'new' ? 1 : 0] ?? pickText[lang][key])
+            : key
+              ? n[key]
+              : n.explore}
+      </Link>
+    ),
+  )
   const account = (
     <>
       {user ? (
@@ -327,6 +332,9 @@ export default function Shell({ lang, children }: { lang: Lang; children: React.
                 {n[s]}
               </Link>
             ))}
+            <Link href={home + '/models'} prefetch={false}>
+              {modelNav[lang]}
+            </Link>
             <Link href={home + '/all'} prefetch={false}>
               {allText[lang].title}
             </Link>
