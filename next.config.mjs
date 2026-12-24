@@ -39,6 +39,7 @@ const actions = [
   'review',
   'moderate',
   'conversions',
+  'seo',
 ]
 const dev = process.env.NODE_ENV === 'development'
 const config = {

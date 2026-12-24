@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ChartNoAxesColumnIncreasing,
@@ -19,6 +20,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Radar,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -52,6 +54,20 @@ import { ChannelReport, SignupSource, useSignupFilters } from './StudioChannels'
 import { errorKey, type Key } from './StudioText'
 import s from './Studio.module.css'
 
+const StudioSeo = dynamic(() => import('./StudioSeo'), { loading: () => <Load /> })
+const seoTitle = {
+  en: 'SEO & indexing',
+  zh: 'SEO 收录管理',
+  'zh-tw': 'SEO 索引管理',
+  ko: 'SEO 및 색인',
+  ja: 'SEO・インデックス',
+  fr: 'SEO et indexation',
+  de: 'SEO und Indexierung',
+  ru: 'SEO и индексация',
+  es: 'SEO e indexación',
+  pt: 'SEO e indexação',
+}
+
 type Tab =
   | 'dashboard'
   | 'audit'
@@ -59,6 +75,7 @@ type Tab =
   | 'stats'
   | 'conversions'
   | 'channels'
+  | 'seo'
   | 'users'
   | 'activity'
   | 'saved'
@@ -75,12 +92,14 @@ const adminMenu: Array<[Tab, LucideIcon]> = [
   ['stats', ChartNoAxesCombined],
   ['channels', Network],
   ['conversions', ChartNoAxesColumnIncreasing],
+  ['seo', Radar],
   ['users', Users],
   ['activity', History],
 ]
 export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string }) {
   const { t, href, lang } = useStudio()
-  const title = (key: Tab) => (key === 'conversions' ? conversionText(lang)('nav') : t(key))
+  const title = (key: Tab) =>
+    key === 'seo' ? seoTitle[lang] : key === 'conversions' ? conversionText(lang)('nav') : t(key)
   const menu = admin ? adminMenu : memberMenu
   const current = menu.find((x) => x[0] === tab)?.[0] || menu[0][0]
   const [data, setData] = useState<Data | null>(null)
@@ -222,6 +241,7 @@ export function StudioDashboard({ admin, tab }: { admin: boolean; tab: string })
         {admin && canAdmin && current === 'activity' && <ActivityLog data={data} />}
         {admin && canAdmin && current === 'conversions' && <StudioConversions snapshot={data} />}
         {admin && canAdmin && current === 'channels' && <ChannelReport rows={data.channels || []} />}
+        {admin && canAdmin && current === 'seo' && <StudioSeo snapshot={data} />}
         {admin && canAdmin && current === 'users' && (
           <UserList users={data.users || []} afterUpdate={afterUpdate} />
         )}

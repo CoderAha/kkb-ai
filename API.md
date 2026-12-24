@@ -27,6 +27,8 @@ Use the [shared tool and user types](lib/types.ts) and [Studio data shapes](comp
 | POST `submit` | `name, url, logo?, category, pricing, tags, lang, tagline, description, slug?, revision?` | Successful JSON |
 | POST `submit` | `slug, revision, withdraw: true` | Withdraw a proposed edit |
 | GET `conversions?days=7` | Admin only | Daily totals and search segments |
+| GET `seo` | Admin only, optional `provider`, `status`, `q`, `page`, `history` | [SeoReport](lib/seo-types.ts) with submission and inspection status |
+| POST `seo` | Admin only, [SeoAction](lib/seo-types.ts) | `SeoResponse`. Keep credentials and scheduled tasks on the trusted server. |
 | POST `review` | `slug, revision, action, reason?, draft?` | Successful JSON |
 | POST `moderate` | `userId, blocked` | Successful JSON |
 
